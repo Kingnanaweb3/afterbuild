@@ -181,7 +181,7 @@ function render() {
     ${chapters.map((c, i) => raw(html`<button class="tab" role="tab" id="tab${i}" aria-selected="${i === chapterIdx}" aria-controls="panel" data-i="${i}"><span class="n">0${c.chapter}</span>${c.title}</button>`))}
   </div></div>
   <main id="panel" role="tabpanel"></main>
-  <footer class="site"><span>${yb.closing}</span><span class="mono">Numbers counted in code · words written by AI through ${yb.ai?.gateway ?? "Netlify AI Gateway"}</span></footer>`;
+  <footer class="site"><span>${yb.closing}</span></footer>`;
   $$(".tab").forEach((b) => b.addEventListener("click", () => { chapterIdx = +b.dataset.i; drawChapter(true); }));
   drawChapter(false);
 }
