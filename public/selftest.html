@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Afterbuild live self-test</title>
+<style>body{font:14px/1.5 ui-monospace,monospace;background:#0b0b0b;color:#ddd;padding:24px}.ok{color:#9f6}.bad{color:#f66}</style></head>
+<body><h1>Afterbuild live self-test</h1>
+<p>Add <code>?run=1</code> to run it. It makes a throwaway founder with three sample chats, builds a review with AI Gateway,
+tests the MCP server, then deletes everything it made.</p>
+<ol id="out"></ol><pre id="detail"></pre>
+<script type="module">
+const out = document.getElementById("out"), detail = document.getElementById("detail");
+const line = (ok, name, info = "") => { const li = document.createElement("li"); li.className = ok ? "ok" : "bad";
+  li.textContent = `${ok ? "PASS" : "FAIL"} ${name}${info ? " | " + info : ""}`; out.append(li); };
+async function call(method, path, { token, body, raw, mcpKey } = {}) {
+  const headers = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (mcpKey) { headers.authorization = `Bearer ${mcpKey}`; headers.accept = "application/json, text/event-stream"; }
+  if (body !== undefined) headers["content-type"] = "application/json";
+  const t0 = performance.now();
+  const res = await fetch(path, { method, headers, body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined) });
+  const text = await res.text();
+  let json = null; try { json = JSON.parse(text); } catch {}
+  return { status: res.status, body: json ?? text, ms: Math.round(performance.now() - t0) };
+}
+async function step(name, fn) {
+  try { const info = await fn(); line(true, name, info ?? ""); return true; }
+  catch (e) { line(false, name, e.message); return false; }
+}
+const must = (cond, msg) => { if (!cond) throw new Error(msg); };
+if (new URLSearchParams(location.search).get("run") === "1") {
+  let token, sampleToken, key;
+  const rpc = (method, params = {}, id = 1) => call("POST", "/mcp", { mcpKey: key, body: { jsonrpc: "2.0", id, method, params } });
+  await step("health", async () => { const r = await call("GET", "/api/health"); must(r.status === 200 && r.body.ok, JSON.stringify(r.body));
+    return `db ${r.body.database}, sample seeded ${r.body.sample_seeded}, AI Gateway ${r.body.ai_gateway_configured}, ${r.ms} ms`; });
+  await step("sample copy", async () => { const r = await call("POST", "/api/sample"); must(r.status === 201, JSON.stringify(r.body));
+    sampleToken = r.body.session_token; const y = await call("GET", "/api/yearbook", { token: sampleToken });
+    return `yearbook ${y.body.status}, ${r.ms} ms`; });
+  await step("new founder", async () => { const r = await call("POST", "/api/founders", { body: { display_name: "Self-test", stated_goal: "Ship one paid tool" } });
+    must(r.status === 201, JSON.stringify(r.body)); token = r.body.session_token; return r.body.period?.label ?? ""; });
+  await step("period presets", async () => { const r = await call("PUT", "/api/period", { token, body: { preset: "last_90_days" } });
+    must(r.status === 200, JSON.stringify(r.body)); const back = await call("PUT", "/api/period", { token, body: { preset: "this_year" } });
+    must(back.status === 200, JSON.stringify(back.body)); return `${r.body.period.label} then ${back.body.period.label}`; });
+  const year = new Date().getUTCFullYear();
+  const convs = [
+    ["Fix login bug in invoice tool", "The invoice tool login fails after deploy. Auth callback URL is wrong."],
+    ["Pricing for invoice tool", "Should I charge $9 or $19 a month for the invoice tool? Going with $19."],
+    ["Launch the invoice tool", "Shipped the invoice tool today, it is live for first customers."],
+  ].map(([name, text], i) => ({ uuid: `selftest-${i}`, name, created_at: new Date(Date.UTC(year, i * 2, 5, 10)).toISOString(), updated_at: null,
+    chat_messages: [{ sender: "human", text }, { sender: "assistant", text: "Here is a plan." }] }));
+  await step("import chats", async () => { const r = await call("POST", "/api/import/file?source=claude", { token, raw: JSON.stringify(convs) });
+    must(r.status === 201, JSON.stringify(r.body)); return `imported ${r.body.imported}, ${r.ms} ms`; });
+  await step("AI build (every step)", async () => {
+    const steps = [];
+    for (let i = 0; i < 40; i++) { const r = await call("POST", "/api/build/step", { token });
+      must(r.status === 200, `step ${i}: ${r.status} ${JSON.stringify(r.body)}`); steps.push(`${r.body.step ?? "?"} ${r.ms}ms`);
+      if (r.body.done) break; }
+    detail.textContent += "build steps: " + steps.join(", ") + "\n";
+    const y = await call("GET", "/api/yearbook", { token }); must(y.body.status === "ready", "yearbook " + y.body.status);
+    const failed = y.body.ai?.failed_steps ?? [];
+    detail.textContent += "headline: " + y.body.opening?.headline + "\nai: " + JSON.stringify(y.body.ai) + "\n";
+    must(failed.length === 0, "AI failed in: " + JSON.stringify(failed));
+    return `${steps.length} calls, slowest ${Math.max(...steps.map((s) => +s.split(" ")[1].replace("ms", "")))} ms`; });
+  await step("dashboard", async () => { const r = await call("GET", "/api/dashboard", { token }); must(r.status === 200, JSON.stringify(r.body));
+    return `projects ${r.body.projects?.length}, period ${r.body.period?.label}`; });
+  await step("API key", async () => { const r = await call("POST", "/api/keys", { token, body: { name: "self-test" } });
+    must(r.status === 201, JSON.stringify(r.body)); key = r.body.key; return "created"; });
+  await step("MCP initialize + tools/list", async () => {
+    const i = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "selftest", version: "1" } });
+    must(i.status === 200, JSON.stringify(i.body)); const l = await rpc("tools/list", {}, 2);
+    return l.body.result.tools.map((t) => t.name).join(", "); });
+  await step("MCP log_activity + stats", async () => {
+    const a = await rpc("tools/call", { name: "log_activity", arguments: { agent_name: "selftest-agent", task: "Check the live site", outcome: "completed" } }, 3);
+    must(!a.body.result?.isError, JSON.stringify(a.body)); const s = await rpc("tools/call", { name: "get_productivity_stats", arguments: {} }, 4);
+    must(!s.body.result?.isError, JSON.stringify(s.body)); return `agents ${s.body.result.structuredContent.by_agent.length}, ${s.ms} ms`; });
+  await step("MCP refuses a bad key", async () => { const r = await call("POST", "/mcp", { mcpKey: "ab_live_nope", body: { jsonrpc: "2.0", id: 1, method: "tools/list" } });
+    must(r.status === 401, "got " + r.status); return "401"; });
+  await step("clean up", async () => { for (const t of [token, sampleToken].filter(Boolean)) {
+      const r = await call("DELETE", "/api/me", { token: t }); must(r.status === 200, JSON.stringify(r.body)); } return "deleted test founders"; });
+  line(true, "done");
+}
+</script></body></html>

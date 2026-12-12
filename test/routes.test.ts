@@ -54,4 +54,24 @@ describe("Account, sources and build control routes", () => {
     expect(queued.body.remaining_steps).toBe(restart.body.steps.length);
     expect(queued.body.next).toBe(restart.body.steps[0].label);
   });
+
+  it("answers 503 ai_unavailable when AI Gateway isn't there, instead of a crash", async () => {
+    setLlm(null);
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const { body: f } = await api("POST", "/founders", { body: {} });
+    const token = f.session_token;
+    const convs = [{ uuid: "x1", name: "Invoice tool", created_at: "2026-03-01T10:00:00Z", updated_at: null,
+      chat_messages: [{ sender: "human", text: "hi" }, { sender: "assistant", text: "hello" }] }];
+    expect((await api("POST", "/import/file?source=claude", { token, raw: JSON.stringify(convs) })).status).toBe(201);
+    const r = await api("POST", "/build/step", { token });
+    expect(r.status).toBe(503);
+    expect(r.body.error.code).toBe("ai_unavailable");
+  });
+
+  it("gives a sample copy a yearbook to build or read, never a missing one", async () => {
+    const { body: s } = await api("POST", "/sample");
+    const yb = await api("GET", "/yearbook", { token: s.session_token });
+    expect(yb.status).toBe(200);
+    expect(["building", "ready"]).toContain(yb.body.status);
+  });
 });

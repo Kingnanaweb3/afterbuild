@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { ZodType } from "zod";
+import { HttpError } from "../http.js";
 
 /**
  * All model calls go through Netlify AI Gateway. Inside a Netlify Function the gateway injects
@@ -9,9 +10,10 @@ export type ModelTier = "fast" | "writer";
 export type LlmCall = { tier: ModelTier; system: string; user: string; maxTokens: number };
 export type Llm = (call: LlmCall) => Promise<string>;
 
-export class AiError extends Error {
+/** A model call that failed. Answers 503 so the front end can say "AI is unavailable, try again" rather than show a crash. */
+export class AiError extends HttpError {
   constructor(message: string, public cause?: unknown) {
-    super(message);
+    super(503, "ai_unavailable", message);
   }
 }
 
