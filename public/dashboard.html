@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Afterbuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Urbanist:wght@300..700&family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e07b24' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 18 12 4l8 14'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E">
+<style>
+main{max-width:1200px;margin:0 auto;padding:40px 24px 80px;display:flex;flex-direction:column;gap:20px}
+.sec{padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:16px}
+.sec h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;align-items:start}
+@media (max-width:520px){.cols{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:20px;border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+.kpi b{display:block;font-family:var(--serif);font-size:36px;font-weight:400;letter-spacing:-.01em}
+.kpi span{font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--faint);font-family:var(--mono);padding:0 10px}
+td{padding:10px;background:var(--well)}
+td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}
+.name{border:0;background:transparent;font-weight:500;padding:6px 8px;border-radius:8px;width:100%;min-width:120px}
+.name:hover{background:#fff}.name:focus{background:#fff;outline:2px solid var(--accent)}
+.scroll{overflow-x:auto}
+.timeline{display:flex;align-items:flex-end;gap:3px;height:90px}
+.timeline span{flex:1;min-width:3px;border-radius:4px 4px 0 0;background:var(--accent);opacity:.85}
+</style>
+</head>
+<body>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="/"><span id="logo"></span>Afterbuild</a>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<span class="mono faint hidden" id="sampleNote" style="font-size:12px">Your own copy of the sample founder</span>
+<a class="btn light" id="toReview" href="/review">Open the review</a>
+</div>
+</nav>
+</header>
+<main id="main"><p class="muted">Loading your dashboard…</p></main>
+
+<script type="module">
+import { LOGO, $, $$, api, pageKind, ensureSample, ownToken, session, errText, html, raw, fmt, day, cap, copy, toast } from "/assets/app.js";
+$("#logo").innerHTML = LOGO;
+const kind = pageKind();
+const q = kind === "sample" ? "?sample" : "";
+$("#toReview").href = "/review" + q;
+if (kind === "sample") $("#sampleNote").classList.remove("hidden");
+let token, me, dash, periodInfo, keys, tools;
+const STATUS = { shipped: "Shipped", stalled: "Stalled", dropped: "Dropped", active: "Active" };
+const SRC = { chatgpt: "ChatGPT", claude: "Claude", github: "GitHub", mcp: "Agents" };
+
+async function load() {
+  token = kind === "sample" ? await ensureSample() : await ownToken();
+  if (!token) { location.href = "/build"; return; }
+  [me, dash, periodInfo, keys, tools] = await Promise.all([
+    api("GET", "/me", { token }), api("GET", "/dashboard", { token }), api("GET", "/period", { token }),
+    api("GET", "/keys", { token }), api("GET", "/tools", { token }),
+  ]);
+  draw();
+}
+
+function draw() {
+  const h = dash.headline;
+  const tl = dash.timeline.rows.reduce((m, r) => (m[r.bucket] = (m[r.bucket] ?? 0) + r.events, m), {});
+  const buckets = Object.keys(tl).sort(); const max = Math.max(1, ...Object.values(tl));
+  $("#main").innerHTML = html`
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span class="kicker">${dash.is_sample ? "Sample founder" : "Dashboard"} · ${dash.period.label}</span>
+      <h1 style="margin:0;font-size:clamp(32px,4.4vw,52px);line-height:1.02;letter-spacing:-.045em;font-weight:600">Everything behind your review.</h1>
+      <p class="muted" style="margin:0;font-size:15px">Fix a project's name, merge duplicates, change the period, or connect an agent. Then rebuild the review.</p>
+    </div>
+    <a class="btn big" href="/review${q}">Rebuild the review</a>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi in"><b>${fmt(h.projects_found)}</b><span>projects found</span></div>
+    <div class="kpi in"><b>${fmt(h.products_shipped)}</b><span>shipped</span></div>
+    <div class="kpi in"><b>${fmt(h.total_events)}</b><span>moments in the period</span></div>
+    <div class="kpi in"><b>${fmt(h.ai_agents_tracked)}</b><span>agents tracked</span></div>
+    <div class="kpi in"><b>${fmt(h.agent_tasks_recorded)}</b><span>agent tasks</span></div>
+  </div>
+
+  <section class="panel sec">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2>Activity by ${dash.timeline.unit}</h2><span class="note">${day(dash.period.start)} to ${day(dash.period.end)}</span></div>
+    <div class="timeline" role="img" aria-label="Activity over the period">${buckets.map((b) => raw(html`<span title="${b}: ${tl[b]}" style="height:${Math.max(4, Math.round((tl[b] / max) * 100))}%"></span>`))}</div>
+  </section>
+
+  <section class="panel sec">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2>Projects</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="note" id="selNote">Tick two or more to merge them.</span>
+        <button class="btn small" id="mergeBtn" disabled>Merge</button>
+      </div>
+    </div>
+    <p class="note" style="margin:0">Click a name to rename it. Statuses come from the work itself: a launch or release counts as shipped, and 45 days without activity counts as stalled.</p>
+    <div class="scroll"><table>
+      <thead><tr><th><span class="sr">Select</span></th><th>Project</th><th>Status</th><th>Stage reached</th><th>Moments</th><th>Sources</th><th>Last seen</th></tr></thead>
+      <tbody>${dash.projects.map((p) => raw(html`<tr>
+        <td style="width:36px"><input type="checkbox" class="sel" value="${p.id}" aria-label="Select ${p.name}"></td>
+        <td><input class="name" value="${p.name}" data-id="${p.id}" aria-label="Rename ${p.name}" maxlength="80"></td>
+        <td><span class="tag ${p.status}">${STATUS[p.status] ?? p.status}</span></td>
+        <td>${p.stage_reached ? cap(p.stage_reached) : "–"}</td>
+        <td class="mono">${fmt(p.events)}</td>
+        <td>${(p.sources ?? []).map((s) => SRC[s] ?? s).join(", ")}</td>
+        <td class="mono" style="font-size:12px">${p.last_seen ? day(p.last_seen) : ""}</td></tr>`))}</tbody>
+    </table></div>
+    ${dash.projects.length ? "" : raw('<p class="muted">No projects yet. Build the review first, and projects appear here.</p>')}
+  </section>
+
+  <div class="cols">
+    <section class="panel sec">
+      <h2>Period and goal</h2>
+      <div class="seg" role="group" aria-label="Review period" id="presets"></div>
+      <form id="customForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div class="field" style="flex:1 1 130px"><label for="cs">From</label><input class="input" type="date" id="cs" value="${dash.period.start}"></div>
+        <div class="field" style="flex:1 1 130px"><label for="ce">To</label><input class="input" type="date" id="ce" value="${dash.period.end}"></div>
+        <button class="btn" type="submit">Use these dates</button>
+      </form>
+      <p class="note" id="periodNote">Now: ${dash.period.label}, ${dash.period.days} days. Any span from ${periodInfo.limits.min_days} days to two years.</p>
+      <form id="goalForm" class="field">
+        <label for="goal">Your goal</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="input" id="goal" maxlength="300" style="flex:1 1 240px" value="${me.founder.stated_goal ?? ""}" placeholder="What were you trying to do?"><button class="btn" type="submit">Save</button></div>
+      </form>
+    </section>
+
+    <section class="panel sec">
+      <h2>Connect an agent</h2>
+      <p class="muted" style="margin:0;font-size:14px;line-height:1.55">Claude Code, Cursor and other MCP clients can log every task they finish. They can also ask Afterbuild for your stats or build your review.</p>
+      <form id="keyForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <label class="sr" for="keyName">Key name</label>
+        <input class="input" id="keyName" maxlength="60" placeholder="Name, for example Claude Code on my laptop" style="flex:1 1 220px">
+        <button class="btn" type="submit">Make a key</button>
+      </form>
+      <div id="newKey"></div>
+      <div class="rows" style="display:flex;flex-direction:column;gap:6px">${keys.keys.map((k) => raw(html`<div class="well" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px">
+        <span style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:500;font-size:14px">${k.name}</span><span class="mono faint" style="font-size:12px">${k.key_prefix}… · ${k.revoked_at ? "revoked" : k.last_used_at ? `last used ${day(k.last_used_at)}` : "not used yet"}</span></span>
+        ${k.revoked_at ? "" : raw(html`<button class="btn danger small revoke" data-id="${k.id}">Revoke</button>`)}</div>`))}</div>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="panel sec">
+      <h2>Latest agent tasks</h2>
+      ${dash.recent_agent_tasks.length ? raw(html`<div style="display:flex;flex-direction:column;gap:6px">${dash.recent_agent_tasks.map((t) => raw(html`<div class="well" style="display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:14px"><span><b style="font-weight:500">${t.agent}</b> · ${t.task}</span><span class="mono" style="font-size:12px;color:${t.outcome === "failed" ? "#a12a0f" : "var(--faint)"}">${t.outcome ?? ""} ${day(t.occurred_at)}</span></div>`))}</div>`) : raw('<p class="muted" style="margin:0">No agent tasks in this period yet. Make a key above and connect one.</p>')}
+    </section>
+    <section class="panel sec">
+      <h2>AI tools you pay for</h2>
+      <p class="muted" style="margin:0;font-size:14px;line-height:1.55">Tick the ones you pay for and add the monthly price. The review then tells you what overlapping tools cost.</p>
+      ${tools.tools.length ? raw(html`<div style="display:flex;flex-direction:column;gap:6px">${tools.tools.map((t) => raw(html`<form class="well tool" data-name="${t.name}" style="display:flex;gap:10px;align-items:center;padding:8px 12px;flex-wrap:wrap">
+        <span style="flex:1 1 120px;font-weight:500;font-size:14px">${cap(t.name)} <span class="faint mono" style="font-size:11px">${t.kind} · ${fmt(t.events)}</span></span>
+        <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" name="paid" ${raw(t.is_paid ? "checked" : "")}> Paid</label>
+        <label class="sr" for="cost-${t.name}">Monthly cost</label>
+        <input class="input" id="cost-${t.name}" name="cost" type="number" min="0" step="1" placeholder="$ a month" value="${t.monthly_cost ?? ""}" style="width:110px;min-height:36px;background:#fff">
+        <button class="btn small light" type="submit">Save</button></form>`))}</div>`) : raw('<p class="muted" style="margin:0">Tools show up here after the build.</p>')}
+    </section>
+  </div>
+
+  <section class="panel sec">
+    <h2>${dash.is_sample ? "Reset this sample copy" : "Delete my data"}</h2>
+    <p class="muted" style="margin:0;font-size:14px">${dash.is_sample ? "Deletes your copy of the sample founder. The next visit makes a fresh one." : "Deletes your imports, projects, review, share link and agent keys from Afterbuild. This can't be undone."}</p>
+    <div><button class="btn danger" id="delBtn">${dash.is_sample ? "Reset the sample" : "Delete everything"}</button></div>
+  </section>`;
+  wire();
+}
+
+function wire() {
+  // Presets
+  const cur = dash.period.preset;
+  const seg = $("#presets");
+  for (const p of periodInfo.presets) {
+    const b = document.createElement("button"); b.type = "button";
+    b.textContent = { this_year: "This year", last_year: "Last year", this_quarter: "This quarter", last_quarter: "Last quarter", last_30_days: "Last 30 days", last_90_days: "Last 90 days" }[p.preset] ?? p.preset;
+    b.setAttribute("aria-pressed", String(p.preset === cur));
+    b.onclick = () => setPeriod({ preset: p.preset });
+    seg.appendChild(b);
+  }
+  $("#customForm").onsubmit = (e) => { e.preventDefault(); setPeriod({ start: $("#cs").value, end: $("#ce").value }); };
+  $("#goalForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const g = $("#goal").value.trim();
+    try { await api("PATCH", "/me", { token, body: { stated_goal: g || null } }); toast("Goal saved. Rebuild the review to use it."); }
+    catch (err) { toast(errText(err)); }
+  };
+  // Rename
+  for (const inp of $$(".name")) {
+    const orig = inp.value;
+    const save = async () => {
+      const v = inp.value.trim();
+      if (!v || v === orig) { inp.value = orig; return; }
+      try { await api("PATCH", `/projects/${inp.dataset.id}`, { token, body: { name: v } }); toast("Renamed. Rebuild the review to see it."); dash = await api("GET", "/dashboard", { token }); draw(); }
+      catch (err) { toast(errText(err)); inp.value = orig; }
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") { inp.value = orig; inp.blur(); } });
+    inp.addEventListener("blur", save);
+  }
+  // Merge
+  const sels = $$(".sel");
+  const upd = () => {
+    const on = sels.filter((s) => s.checked);
+    $("#mergeBtn").disabled = on.length < 2;
+    $("#selNote").textContent = on.length < 2 ? "Tick two or more to merge them." : `Merge ${on.length} projects into the first one ticked`;
+  };
+  const order = [];
+  sels.forEach((s) => s.addEventListener("change", () => { if (s.checked) order.push(s.value); else order.splice(order.indexOf(s.value), 1); upd(); }));
+  $("#mergeBtn").onclick = async () => {
+    const [into, ...from] = order;
+    const name = dash.projects.find((p) => p.id === into)?.name;
+    if (!confirm(`Merge ${from.length + 1} projects into "${name}"?`)) return;
+    try { const r = await api("POST", "/projects/merge", { token, body: { into, from } }); toast(`Merged. ${r.events_moved} moments moved.`); dash = await api("GET", "/dashboard", { token }); draw(); }
+    catch (err) { toast(errText(err)); }
+  };
+  // Keys
+  $("#keyForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const k = await api("POST", "/keys", { token, body: { name: $("#keyName").value.trim() || "My agent" } });
+      keys = await api("GET", "/keys", { token });
+      const snips = { "Claude Code": k.config.claude_code, "Cursor": JSON.stringify(k.config.cursor, null, 2), "Claude Desktop": JSON.stringify(k.config.claude_desktop, null, 2) };
+      draw();
+      let tab = "Claude Code";
+      const box = $("#newKey");
+      const paint = () => {
+        box.innerHTML = html`<div style="display:flex;flex-direction:column;gap:10px">
+          <p class="ok" style="margin:0">Here is your key. It is shown only this once, so copy it now.</p>
+          <div class="seg" role="group" aria-label="Agent">${Object.keys(snips).map((n) => raw(html`<button type="button" class="st" aria-pressed="${n === tab}">${n}</button>`))}</div>
+          <pre class="code">${snips[tab]}</pre>
+          <div><button class="btn small" id="cpy">Copy</button></div></div>`;
+        $$(".st", box).forEach((b) => b.onclick = () => { tab = b.textContent; paint(); });
+        $("#cpy", box).onclick = () => copy(snips[tab]);
+      };
+      paint();
+    } catch (err) { toast(errText(err)); }
+  };
+  for (const b of $$(".revoke")) b.onclick = async () => {
+    if (!confirm("Revoke this key? Agents using it will stop logging.")) return;
+    try { await api("DELETE", `/keys/${b.dataset.id}`, { token }); keys = await api("GET", "/keys", { token }); draw(); toast("Key revoked"); }
+    catch (err) { toast(errText(err)); }
+  };
+  // Tools
+  for (const f of $$("form.tool")) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const cost = f.cost.value === "" ? null : Number(f.cost.value);
+    try { await api("PUT", `/tools/${encodeURIComponent(f.dataset.name)}`, { token, body: { is_paid: f.paid.checked, monthly_cost: cost } }); toast("Saved. Rebuild the review to use it."); }
+    catch (err) { toast(errText(err)); }
+  };
+  // Delete
+  $("#delBtn").onclick = async () => {
+    if (!confirm(dash.is_sample ? "Reset your sample copy?" : "Delete all your Afterbuild data? This can't be undone.")) return;
+    try { await api("DELETE", "/me", { token }); session.clear(kind); location.href = "/"; }
+    catch (err) { toast(errText(err)); }
+  };
+}
+
+async function setPeriod(body) {
+  try {
+    const r = await api("PUT", "/period", { token, body });
+    dash = await api("GET", "/dashboard", { token });
+    draw();
+    $("#periodNote").textContent = `Now: ${r.period.label}, ${r.period.days} days. Rebuild the review to use it.${r.note ? " " + r.note : ""}`;
+  } catch (err) { $("#periodNote").textContent = errText(err); }
+}
+
+load().catch((e) => { $("#main").innerHTML = html`<p class="err">${errText(e)}</p>`; });
+</script>
+</body>
+</html>

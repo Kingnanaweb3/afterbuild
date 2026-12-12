@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Afterbuild: a founder year-in-review built on Netlify Functions, Netlify Database, AI Gateway and an MCP server.",
   "scripts": {
-    "build": "echo \"Front end build goes here. Backend ships as Netlify Functions.\"",
+    "build": "mkdir -p public/vendor && cp node_modules/fflate/esm/browser.js public/vendor/fflate.js",
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "gen:sample": "tsx scripts/gen-sample.ts",
