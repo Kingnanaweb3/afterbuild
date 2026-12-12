@@ -211,10 +211,10 @@ async function stepFollowthrough(f: Founder, period: Period, asOf: Date) {
   const { advice } = aiCandidates(data);
   if (advice.length < 3) return { skipped: "fewer than 3 pieces of concrete advice" };
   const later = data.events.filter((e) => e.project_id).map((e) => ({ event_id: e.id, date: new Date(e.occurred_at).toISOString().slice(0, 10),
-    project_id: e.project_id, text: e.summary ?? e.title })).slice(-200);
-  const out = await llmJson({ tier: "fast", maxTokens: 1500,
+    project_id: e.project_id, text: (e.summary ?? e.title).slice(0, 120) })).slice(-60);
+  const out = await llmJson({ tier: "fast", maxTokens: 900,
     system: "Check whether concrete advice an AI gave a founder was acted on later. Use later events as evidence of use, and note whether the related project shipped. This is best effort: set confidence to low if the evidence is thin.",
-    user: JSON.stringify({ advice: advice.slice(0, 60), later_events: later, schema: "{ confidence, used: [{ advice, outcome, event_ids }], dropped: [{ advice, event_ids }] }" }) }, FollowSchema);
+    user: JSON.stringify({ advice: advice.slice(0, 20), later_events: later, schema: "{ confidence, used: [{ advice, outcome, event_ids }], dropped: [{ advice, event_ids }] }" }) }, FollowSchema);
   const known = new Set([...advice.map((a) => a.event_id), ...later.map((l) => l.event_id)]);
   const used = out.used.map((u) => ({ ...u, event_ids: keepKnown(u.event_ids, known) })).filter((u) => u.event_ids.length);
   const dropped = out.dropped.map((u) => ({ ...u, event_ids: keepKnown(u.event_ids, known) })).filter((u) => u.event_ids.length);
@@ -237,9 +237,9 @@ async function stepSkills(f: Founder, period: Period, asOf: Date) {
   const data = await loadPeriod(f.id, period);
   const { skills, ownWork } = aiCandidates(data);
   if (skills.length < 3) return { skipped: "fewer than 3 learning topics" };
-  const out = await llmJson({ tier: "fast", maxTokens: 1500,
+  const out = await llmJson({ tier: "fast", maxTokens: 900,
     system: "List topics the founder researched or asked AI about. For each, decide whether later events show the founder doing it themselves (their own commits or decisions) or whether the AI kept doing it each time. Keep the tone neutral.",
-    user: JSON.stringify({ topics: skills.slice(0, 120), own_work: ownWork.slice(-150), schema: "{ enough_data, skills_built: [{ skill, evidence, event_ids }], ai_did_for_you: [{ work, evidence, event_ids }] }" }) }, SkillsSchema);
+    user: JSON.stringify({ topics: skills.slice(0, 40), own_work: ownWork.slice(-40).map((o) => ({ ...o, title: o.title.slice(0, 100) })), schema: "{ enough_data, skills_built: [{ skill, evidence, event_ids }], ai_did_for_you: [{ work, evidence, event_ids }] }" }) }, SkillsSchema);
   const known = new Set([...skills.map((s) => s.event_id), ...ownWork.map((o) => o.event_id)]);
   const built = out.skills_built.map((s) => ({ ...s, event_ids: keepKnown(s.event_ids, known) })).filter((s) => s.event_ids.length);
   const aiDid = out.ai_did_for_you.map((s) => ({ ...s, event_ids: keepKnown(s.event_ids, known) })).filter((s) => s.event_ids.length);
