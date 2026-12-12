@@ -36,7 +36,7 @@ td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12
 <nav class="nav-in" aria-label="Main">
 <a class="brand" href="/"><span id="logo"></span>Afterbuild</a>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-<span class="mono faint hidden" id="sampleNote" style="font-size:12px">Your own copy of the sample founder</span>
+<span class="mono faint hidden" id="sampleNote" style="font-size:12px">Your own copy of the sample indie hacker</span>
 <a class="btn light" id="toReview" href="/review">Open the review</a>
 </div>
 </nav>
@@ -71,7 +71,7 @@ function draw() {
   $("#main").innerHTML = html`
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
     <div style="display:flex;flex-direction:column;gap:8px">
-      <span class="kicker">${dash.is_sample ? "Sample founder" : "Dashboard"} · ${dash.period.label}</span>
+      <span class="kicker">${dash.is_sample ? "Sample indie hacker" : "Dashboard"} · ${dash.period.label}</span>
       <h1 style="margin:0;font-size:clamp(32px,4.4vw,52px);line-height:1.02;letter-spacing:-.045em;font-weight:600">Everything behind your review.</h1>
       <p class="muted" style="margin:0;font-size:15px">Fix a project's name, merge duplicates, change the period, or connect an agent. Then rebuild the review.</p>
     </div>
@@ -164,7 +164,7 @@ function draw() {
 
   <section class="panel sec">
     <h2>${dash.is_sample ? "Reset this sample copy" : "Delete my data"}</h2>
-    <p class="muted" style="margin:0;font-size:14px">${dash.is_sample ? "Deletes your copy of the sample founder. The next visit makes a fresh one." : "Deletes your imports, projects, review, share link and agent keys from Afterbuild. This can't be undone."}</p>
+    <p class="muted" style="margin:0;font-size:14px">${dash.is_sample ? "Deletes your copy of the sample indie hacker. The next visit makes a fresh one." : "Deletes your imports, projects, review, share link and agent keys from Afterbuild. This can't be undone."}</p>
     <div><button class="btn danger" id="delBtn">${dash.is_sample ? "Reset the sample" : "Delete everything"}</button></div>
   </section>`;
   wire();

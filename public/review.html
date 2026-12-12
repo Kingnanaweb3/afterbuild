@@ -87,7 +87,7 @@ function nav() {
   if (mode === "share") { r.innerHTML = html`<a class="btn" href="/build">Build mine</a>`; return; }
   const sh = yb?.share?.settings?.enabled;
   r.innerHTML = html`
-    ${mode === "sample" ? raw('<span class="mono faint hide-sm" style="font-size:12px">Your own copy of the sample founder</span>') : ""}
+    ${mode === "sample" ? raw('<span class="mono faint hide-sm" style="font-size:12px">Your own copy of the sample indie hacker</span>') : ""}
     ${yb?.status === "ready" ? raw(html`<button class="btn light" id="shareBtn">${sh ? "Sharing on" : "Share"}</button>`) : ""}
     <a class="btn light" href="/dashboard${mode === "sample" ? "?sample" : ""}">Dashboard</a>
     ${mode === "sample" ? raw('<a class="btn" href="/build">Build mine</a>') : ""}`;
@@ -106,7 +106,7 @@ async function load() {
     }
     token = mode === "sample" ? await ensureSample() : await ownToken();
     if (!token) {
-      app.innerHTML = html`<div class="center"><h1 style="margin:0;font-size:44px;letter-spacing:-.04em">You haven't built a review yet</h1><p class="muted" style="font-size:17px">Bring a chat export or your GitHub, or look around the sample founder first.</p><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" href="/build">Build my review</a><a class="btn big light" href="/review?sample">See the sample</a></div></div>`;
+      app.innerHTML = html`<div class="center"><h1 style="margin:0;font-size:44px;letter-spacing:-.04em">You haven't built a review yet</h1><p class="muted" style="font-size:17px">Bring a chat export or your GitHub, or look around the sample indie hacker first.</p><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" href="/build">Build my review</a><a class="btn big light" href="/review?sample">See the sample</a></div></div>`;
       nav(); return;
     }
     yb = await api("GET", "/yearbook", { token }).catch((e) => { if (e.code === "no_yearbook") return null; throw e; });
@@ -122,10 +122,10 @@ async function load() {
 function buildView() {
   const fresh = !yb || yb.status !== "ready";
   app.innerHTML = html`<div class="center" style="max-width:560px">
-    <span class="kicker">${mode === "sample" ? "Sample founder" : "Your review"}</span>
+    <span class="kicker">${mode === "sample" ? "Sample indie hacker" : "Your review"}</span>
     <h1 style="margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.04em">${fresh ? "Let's build this review" : "Your changes are waiting to be added"}</h1>
     <p class="muted" style="margin:0;font-size:16px;line-height:1.55">${mode === "sample"
-      ? "The sample founder's data is loaded. AI reads the chats and writes the chapters, which takes about a minute."
+      ? "The sample indie hacker's data is loaded. AI reads the chats and writes the chapters, which takes about a minute."
       : fresh ? "Your data is in. AI reads the chats and writes the chapters, which takes about a minute." : "You changed your goal, period or projects. Rebuild to see the review with those changes."}</p>
     <div style="width:100%;display:flex;flex-direction:column;gap:8px;text-align:left">
       <div class="bar"><span id="bf" style="width:0%"></span></div>
@@ -158,7 +158,7 @@ function buildView() {
 // ---------- Review ----------
 function render() {
   const o = yb.opening, n = o.numbers ?? {};
-  const kick = [mode === "share" ? (yb.founder_name ? `${yb.founder_name}'s review` : "Shared review") : yb.is_sample ? "Sample founder" : (yb.founder_name ?? "Your review"),
+  const kick = [mode === "share" ? (yb.founder_name ? `${yb.founder_name}'s review` : "Shared review") : yb.is_sample ? "Sample indie hacker" : (yb.founder_name ?? "Your review"),
     `${day(yb.period.start)} to ${day(yb.period.end)}`].join(" · ");
   const chapters = yb.chapters;
   if (chapterIdx >= chapters.length) chapterIdx = 0;

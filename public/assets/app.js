@@ -1,5 +1,5 @@
 // Shared helpers for every Afterbuild page: sessions, API calls, small DOM tools.
-// Two sessions can live side by side: your own review, and a copy of the sample founder.
+// Two sessions can live side by side: your own review, and a copy of the sample indie hacker.
 
 const KEYS = { own: "ab_token", sample: "ab_sample_token" };
 
@@ -9,7 +9,7 @@ export const session = {
   clear(kind) { try { localStorage.removeItem(KEYS[kind]); } catch {} },
 };
 
-/** Which session a page works with: ?sample in the address means the sample founder. */
+/** Which session a page works with: ?sample in the address means the sample indie hacker. */
 export function pageKind() {
   return new URLSearchParams(location.search).has("sample") ? "sample" : "own";
 }
