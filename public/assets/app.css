@@ -10,7 +10,7 @@
   --ring:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(23,23,26,.035);
   --shadow:var(--ring),0 24px 50px -40px rgba(23,23,26,.35);
   --shadow-lg:var(--ring),0 40px 70px -40px rgba(23,23,26,.42);
-  --r:24px; --serif:'DM Serif Display',Georgia,serif; --sans:'Urbanist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:24px; --serif:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif; --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
   --script:'Caveat',cursive; --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ html{scroll-behavior:smooth}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden;
   background:radial-gradient(70% 38% at 10% -6%,#fbe7d6 0%,rgba(251,231,214,0) 70%) no-repeat,radial-gradient(60% 34% at 95% 0%,#e9eef9 0%,rgba(233,238,249,0) 70%) no-repeat,var(--bg)}
-h1,h2,h3,.serif{font-family:var(--serif);font-weight:400!important;letter-spacing:-.015em!important}
+h1,h2,h3,.serif{font-family:var(--serif);font-weight:600!important;letter-spacing:-.045em!important}
 .script{font-family:var(--script);font-weight:500}
 a{color:var(--ink)}
 button,input,select,textarea{font:inherit;color:inherit}
