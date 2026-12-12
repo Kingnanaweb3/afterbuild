@@ -1,5 +1,6 @@
 import { q } from "../db.js";
 import { BUILD_STAGES, DAY, PLAN_STAGES, SOURCES, stageIndex } from "./constants.js";
+import { periodParts, type Period } from "../period.js";
 
 export type Ev = {
   id: string; source: string; actor_type: string; actor_name: string | null; occurred_at: Date; project_id: string | null;
@@ -48,11 +49,10 @@ function weekStart(d: Date) {
   return new Date(t.getTime() - dow * DAY);
 }
 
-export async function loadYear(founderId: string, year: number, asOf: Date) {
-  const start = new Date(Date.UTC(year, 0, 1));
-  // Events after the review date still belong to the year (for example an agent task logged during the demo).
-  void asOf;
-  const end = new Date(Date.UTC(year + 1, 0, 1));
+/** Everything inside the review period. Events after the review date still count (for example an agent task logged during a demo). */
+export async function loadPeriod(founderId: string, period: Period) {
+  const start = period.start;
+  const end = period.end;
   const events = await q<Ev>(
     `SELECT id, source, actor_type, actor_name, occurred_at, project_id, activity_type, title, summary, outcome, stage,
             blocker_tag, ai_tool, ai_role, is_decision, is_idea, is_shipped_signal, metadata
@@ -68,7 +68,7 @@ export async function loadYear(founderId: string, year: number, asOf: Date) {
 /** Pure computation of every numeric card. The AI later writes words around these numbers; it never changes them. */
 export function computeCards(
   input: { events: Ev[]; projects: Proj[]; tools: Tool[] },
-  ctx: { asOf: Date; year: number; statedGoal: string | null },
+  ctx: { asOf: Date; period: Period; statedGoal: string | null },
 ): { cards: Card[]; opening: Opening } {
   const { events, projects, tools } = input;
   const projById = new Map(projects.map((p) => [p.id, p]));
@@ -124,7 +124,7 @@ export function computeCards(
   {
     const decisions = events.filter((e) => e.is_decision && e.metadata?.decision);
     add({ card_key: "decision_log", category: "decisions", chapter: 1, is_private: true, enough_data: decisions.length > 0,
-      title: decisions.length ? `${decisions.length} decision${decisions.length === 1 ? "" : "s"} you made this year` : "No clear decisions found in your chats",
+      title: decisions.length ? `${decisions.length} decision${decisions.length === 1 ? "" : "s"} you made ${ctx.period.phrase}` : "No clear decisions found in your chats",
       numbers: { decisions: decisions.length, stops: decisions.filter((d) => d.metadata.decision.kind === "stop").length,
         pivots: decisions.filter((d) => d.metadata.decision.kind === "pivot").length },
       items: decisions.map((d) => ({ event_id: d.id, date: iso(d.occurred_at), project: d.project_id ? projById.get(d.project_id)?.name ?? null : null,
@@ -178,7 +178,7 @@ export function computeCards(
       .sort((a, b) => b.events - a.events);
     const enough = Boolean(ctx.statedGoal) && tagged.length >= 10;
     add({ card_key: "goal_vs_reality", category: "goal_drift", chapter: 2, is_private: true, enough_data: enough,
-      title: enough ? `${pct(onGoal.length / tagged.length)}% of your activity went to your stated goal` : "Add your goal for the year to see this",
+      title: enough ? `${pct(onGoal.length / tagged.length)}% of your activity went to your stated goal` : "Add your goal to see this",
       numbers: { stated_goal: ctx.statedGoal, on_goal_pct: tagged.length ? pct(onGoal.length / tagged.length) : null,
         on_goal_events: onGoal.length, project_events: tagged.length },
       items: offProjects.slice(0, 5),
@@ -203,26 +203,32 @@ export function computeCards(
       items: repeated, evidence_event_ids: cap(repeated.flatMap((r) => evByTag.get(r.tag)!)) });
   }
   {
-    const quarter = (d: Date) => `Q${Math.floor(new Date(d).getUTCMonth() / 3) + 1}`;
+    // The period is split into four equal parts (Q1 to Q4 for a calendar year) and time to ship is compared across them.
+    const parts = periodParts(ctx.period);
+    const partOf = (d: Date) => {
+      const t = new Date(d).getTime();
+      return parts.find((pp) => t >= pp.start.getTime() && t < pp.end.getTime())?.label ?? parts[parts.length - 1].label;
+    };
     const byQ = new Map<string, number[]>();
     for (const p of shipped) {
       if (!p.first_shipped_at) continue;
       const days = Math.round((new Date(p.first_shipped_at).getTime() - new Date(p.first_seen).getTime()) / DAY);
-      byQ.set(quarter(p.first_shipped_at), [...(byQ.get(quarter(p.first_shipped_at)) ?? []), days]);
+      byQ.set(partOf(p.first_shipped_at), [...(byQ.get(partOf(p.first_shipped_at)) ?? []), days]);
     }
-    const series = ["Q1", "Q2", "Q3", "Q4"].map((qq) => ({ quarter: qq, median_days_to_ship: median(byQ.get(qq) ?? []), shipped: (byQ.get(qq) ?? []).length }));
+    const series = parts.map((pp) => ({ part: pp.label, start: iso(pp.start), end: iso(new Date(pp.end.getTime() - DAY)),
+      median_days_to_ship: median(byQ.get(pp.label) ?? []), shipped: (byQ.get(pp.label) ?? []).length }));
     const withData = series.filter((s) => s.median_days_to_ship !== null);
     let title = "Not enough shipped projects to measure your pace";
     let change: number | null = null;
     if (withData.length >= 2) {
       const first = withData[0], last = withData[withData.length - 1];
       change = pct((first.median_days_to_ship! - last.median_days_to_ship!) / first.median_days_to_ship!);
-      title = change > 0 ? `You shipped ${change}% faster in ${last.quarter} than in ${first.quarter}`
-        : change < 0 ? `Shipping took ${-change}% longer in ${last.quarter} than in ${first.quarter}`
-        : `Your time to ship held steady from ${first.quarter} to ${last.quarter}`;
+      title = change > 0 ? `You shipped ${change}% faster in ${last.part} than in ${first.part}`
+        : change < 0 ? `Shipping took ${-change}% longer in ${last.part} than in ${first.part}`
+        : `Your time to ship held steady from ${first.part} to ${last.part}`;
     }
     add({ card_key: "your_pace", category: "pace", chapter: 2, is_private: false, enough_data: withData.length >= 2,
-      title, numbers: { by_quarter: series, faster_pct: change }, items: [],
+      title, numbers: { by_part: series, faster_pct: change }, items: [],
       evidence_event_ids: cap(shipped.flatMap((p) => events.filter((e) => e.project_id === p.id &&
         (e.is_shipped_signal || e.stage === "launched" || new Date(e.occurred_at).getTime() === new Date(p.first_seen).getTime())).map((e) => e.id))) });
   }

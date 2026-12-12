@@ -397,8 +397,8 @@ const sql = [
   `-- The sample founder that "Try the sample" visitors get their own copy of. Its review date is fixed at ${AS_OF}.`,
   `-- Targets: ${JSON.stringify(counts)}`,
   ``,
-  inserts("founders", ["id", "display_name", "stated_goal", "stated_goal_set_at", "review_year", "review_as_of", "is_sample", "is_sample_template"],
-    [[SAMPLE_ID, "Sample founder", "Build a profitable AI tool for small businesses", "2026-01-02T09:00:00Z", YEAR, AS_OF, true, true]]),
+  inserts("founders", ["id", "display_name", "stated_goal", "stated_goal_set_at", "period_start", "period_end", "period_preset", "review_as_of", "is_sample", "is_sample_template"],
+    [[SAMPLE_ID, "Sample founder", "Build a profitable AI tool for small businesses", "2026-01-02T09:00:00Z", `${YEAR}-01-01`, `${YEAR}-12-31`, "this_year", AS_OF, true, true]]),
   inserts("sources", ["id", "founder_id", "kind", "label", "item_count"], [
     [SRC.chatgpt, SAMPLE_ID, "chatgpt", "ChatGPT export (sample)", events.filter((e) => e.source === "chatgpt").length],
     [SRC.claude, SAMPLE_ID, "claude", "Claude export (sample)", events.filter((e) => e.source === "claude").length],

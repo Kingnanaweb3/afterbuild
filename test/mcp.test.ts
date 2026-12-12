@@ -33,7 +33,7 @@ describe("MCP server", () => {
 
     const list = await rpc(key, "tools/list");
     expect(list.body.result.tools.map((t: any) => t.name).sort()).toEqual(
-      ["generate_year_review", "get_agent_history", "get_completed_tasks", "get_productivity_stats", "get_tool_usage", "log_activity"]);
+      ["generate_review", "get_agent_history", "get_completed_tasks", "get_productivity_stats", "get_tool_usage", "log_activity"]);
 
     const before = (await api("GET", "/dashboard", { token })).body.headline.agent_tasks_recorded;
     const logged = await rpc(key, "tools/call", { name: "log_activity", arguments: {
@@ -52,6 +52,20 @@ describe("MCP server", () => {
     expect(usage.body.result.structuredContent.by_agent["demo-agent"]).toEqual([{ tool: "gmail", uses: 1 }]);
     const stats = await rpc(key, "tools/call", { name: "get_productivity_stats", arguments: {} });
     expect(stats.body.result.structuredContent.by_agent.length).toBe(4);
+    expect(stats.body.result.structuredContent.period).toMatchObject({ start: "2026-01-01", end: "2026-12-31" });
+    // A narrower range counts only the tasks inside it, and a range that ends before it starts is refused.
+    const narrow = await rpc(key, "tools/call", { name: "get_productivity_stats", arguments: { start: "2026-01-01", end: "2026-01-31" } });
+    expect(narrow.body.result.structuredContent.period).toMatchObject({ start: "2026-01-01", end: "2026-01-31" });
+    const total = (r: any) => r.body.result.structuredContent.by_agent.reduce((n: number, a: any) => n + Number(a.tasks ?? a.total ?? 0), 0);
+    expect(total(narrow)).toBeLessThan(total(stats));
+    const backwards = await rpc(key, "tools/call", { name: "get_productivity_stats", arguments: { start: "2026-05-01", end: "2026-04-01" } });
+    expect(backwards.body.result?.isError ?? Boolean(backwards.body.error)).toBe(true);
+
+    // generate_review can switch the period and queue a rebuild.
+    const gen = await rpc(key, "tools/call", { name: "generate_review", arguments: { start: "2026-07-01", end: "2026-09-30" } });
+    expect(gen.body.result.isError).toBeFalsy();
+    expect(gen.body.result.structuredContent.period).toMatchObject({ start: "2026-07-01", end: "2026-09-30", label: "Q3 2026" });
+    expect((await api("GET", "/period", { token })).body.period).toMatchObject({ start: "2026-07-01", end: "2026-09-30" });
 
     const bad = await rpc(key, "tools/call", { name: "log_activity", arguments: { agent_name: "x", task: "y", outcome: "maybe" } });
     expect(bad.body.result?.isError ?? Boolean(bad.body.error)).toBe(true);

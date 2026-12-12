@@ -25,12 +25,14 @@ export type Founder = {
   display_name: string | null;
   stated_goal: string | null;
   stated_goal_set_at: string | null;
-  review_year: number;
+  period_start: string;
+  period_end: string;
+  period_preset: string;
   review_as_of: string | null;
   is_sample: boolean;
 };
 
-const FOUNDER_COLS = "id, display_name, stated_goal, stated_goal_set_at, review_year, review_as_of::text AS review_as_of, is_sample";
+const FOUNDER_COLS = "id, display_name, stated_goal, stated_goal_set_at, period_start::text AS period_start, period_end::text AS period_end, period_preset, review_as_of::text AS review_as_of, is_sample";
 
 /** Dashboard calls: Authorization: Bearer ab_sess_... */
 export async function requireFounder(req: Request): Promise<Founder> {
@@ -50,7 +52,7 @@ export async function requireApiKey(req: Request): Promise<Founder & { api_key_i
     throw new HttpError(401, "unauthorized", "Missing or invalid API key. Send Authorization: Bearer ab_live_...");
   }
   const row = await q1<Founder & { api_key_id: string }>(
-    `SELECT f.id, f.display_name, f.stated_goal, f.stated_goal_set_at, f.review_year,
+    `SELECT f.id, f.display_name, f.stated_goal, f.stated_goal_set_at, f.period_start::text AS period_start, f.period_end::text AS period_end, f.period_preset,
             f.review_as_of::text AS review_as_of, f.is_sample, k.id AS api_key_id
      FROM api_keys k JOIN founders f ON f.id = k.founder_id
      WHERE k.key_hash = $1 AND k.revoked_at IS NULL`,

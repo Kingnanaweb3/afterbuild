@@ -5,7 +5,11 @@ CREATE TABLE founders (
   display_name text,
   stated_goal text,
   stated_goal_set_at timestamptz,
-  review_year int NOT NULL DEFAULT 2026,
+  -- The period the founder looks back on. Presets are resolved to fixed dates when chosen.
+  period_start date NOT NULL,
+  period_end date NOT NULL,
+  period_preset text NOT NULL DEFAULT 'this_year'
+    CHECK (period_preset IN ('this_year','last_year','this_quarter','last_quarter','last_30_days','last_90_days','custom')),
   -- Fixed "today" for the review. Used by the sample founder so its yearbook never drifts.
   review_as_of date,
   is_sample boolean NOT NULL DEFAULT false,
@@ -89,7 +93,6 @@ CREATE TABLE ai_tools (
 CREATE TABLE insights (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   founder_id uuid NOT NULL REFERENCES founders(id) ON DELETE CASCADE,
-  year int NOT NULL,
   category text NOT NULL CHECK (category IN ('built','decisions','discovery','stall_pattern','goal_drift',
     'blockers','pace','ai_workforce','buried_ideas','ai_followthrough','agent_record','ai_overlap','skills',
     'recommendation')),
@@ -104,13 +107,12 @@ CREATE TABLE insights (
   enough_data boolean NOT NULL DEFAULT true,
   sort int NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (founder_id, year, card_key)
+  UNIQUE (founder_id, card_key)
 );
 
 CREATE TABLE recommendations (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   founder_id uuid NOT NULL REFERENCES founders(id) ON DELETE CASCADE,
-  year int NOT NULL,
   title text NOT NULL,
   body text NOT NULL,
   based_on_insight_ids uuid[] NOT NULL DEFAULT '{}',
@@ -131,7 +133,9 @@ CREATE TABLE api_keys (
 CREATE TABLE reports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   founder_id uuid NOT NULL REFERENCES founders(id) ON DELETE CASCADE,
-  year int NOT NULL,
+  -- The period this report was built for (a copy of the founder's period when the build was queued).
+  period_start date NOT NULL,
+  period_end date NOT NULL,
   status text NOT NULL DEFAULT 'building' CHECK (status IN ('building','ready')),
   -- Ordered list of build steps still to run, for the step-by-step builder.
   pending_steps text[] NOT NULL DEFAULT '{}',
@@ -143,5 +147,5 @@ CREATE TABLE reports (
   share_settings jsonb NOT NULL DEFAULT '{"enabled": false, "show_private": false, "highlights": []}'::jsonb,
   generated_at timestamptz,
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (founder_id, year)
+  UNIQUE (founder_id)
 );

@@ -6,8 +6,8 @@
 
 
 
-INSERT INTO founders (id, display_name, stated_goal, stated_goal_set_at, review_year, review_as_of, is_sample, is_sample_template) VALUES
-  ('0a0a0a0a-0000-4000-8000-000000000001', 'Sample founder', 'Build a profitable AI tool for small businesses', '2026-01-02T09:00:00Z', 2026, '2026-12-12', true, true);
+INSERT INTO founders (id, display_name, stated_goal, stated_goal_set_at, period_start, period_end, period_preset, review_as_of, is_sample, is_sample_template) VALUES
+  ('0a0a0a0a-0000-4000-8000-000000000001', 'Sample founder', 'Build a profitable AI tool for small businesses', '2026-01-02T09:00:00Z', '2026-01-01', '2026-12-31', 'this_year', '2026-12-12', true, true);
 
 INSERT INTO sources (id, founder_id, kind, label, item_count) VALUES
   ('ce7947b9-ac07-4aa1-aae0-682b87a71b4b', '0a0a0a0a-0000-4000-8000-000000000001', 'chatgpt', 'ChatGPT export (sample)', 100),

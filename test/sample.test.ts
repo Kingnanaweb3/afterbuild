@@ -2,8 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { q, q1 } from "../src/server/db.js";
 import { setLlm } from "../src/server/ai/gateway.js";
 import { SAMPLE_TEMPLATE_ID } from "../src/server/founders.js";
-import { computeCards, loadYear } from "../src/server/pipeline/metrics.js";
-import { refreshProjectStatus, asOfDate } from "../src/server/pipeline/projects.js";
+import { computeCards, loadPeriod } from "../src/server/pipeline/metrics.js";
+import { refreshProjectStatus } from "../src/server/pipeline/projects.js";
+import { asOfDate, makePeriod } from "../src/server/period.js";
+
+const YEAR_2026 = makePeriod("2026-01-01", "2026-12-31", "this_year");
 import { fakeLlm } from "./fake-llm.js";
 import { api, buildAll } from "./helpers.js";
 
@@ -21,9 +24,11 @@ describe("sample founder (migration 0002)", () => {
   it("is seeded with the year the spec describes", async () => {
     const f = await q1<any>(`SELECT * FROM founders WHERE id = $1`, [SAMPLE_TEMPLATE_ID]);
     expect(f.stated_goal).toBe("Build a profitable AI tool for small businesses");
-    const asOf = asOfDate({ review_as_of: "2026-12-12", review_year: 2026 });
-    const data = await loadYear(SAMPLE_TEMPLATE_ID, 2026, asOf);
-    const { cards, opening } = computeCards(data, { asOf, year: 2026, statedGoal: f.stated_goal });
+    expect([f.period_preset, f.period_start.toISOString().slice(0, 10), f.period_end.toISOString().slice(0, 10)])
+      .toEqual(["this_year", "2026-01-01", "2026-12-31"]);
+    const asOf = asOfDate({ review_as_of: "2026-12-12" }, YEAR_2026);
+    const data = await loadPeriod(SAMPLE_TEMPLATE_ID, YEAR_2026);
+    const { cards, opening } = computeCards(data, { asOf, period: YEAR_2026, statedGoal: f.stated_goal });
 
     expect(opening).toMatchObject({ projects_found: 18, products_shipped: 5 });
     expect(card(cards, "shipped_stalled_dropped").numbers).toMatchObject({ shipped: 5, stalled: 9, dropped: 4, active: 0 });
@@ -33,7 +38,7 @@ describe("sample founder (migration 0002)", () => {
     const goal = card(cards, "goal_vs_reality").numbers.on_goal_pct;
     expect(goal).toBeGreaterThanOrEqual(35);
     expect(goal).toBeLessThanOrEqual(48);
-    const pace = card(cards, "your_pace").numbers.by_quarter;
+    const pace = card(cards, "your_pace").numbers.by_part;
     expect(pace[0].median_days_to_ship).toBe(60);
     expect(pace[3].median_days_to_ship).toBe(35);
     expect(card(cards, "your_pace").title).toBe("You shipped 42% faster in Q4 than in Q1");
@@ -56,7 +61,7 @@ describe("sample founder (migration 0002)", () => {
     // Check on a copy so the template itself is untouched.
     const { body } = await api("POST", "/sample");
     const me = await api("GET", "/me", { token: body.session_token });
-    await refreshProjectStatus(me.body.founder.id, asOfDate({ review_as_of: "2026-12-12", review_year: 2026 }));
+    await refreshProjectStatus(me.body.founder.id, asOfDate({ review_as_of: "2026-12-12" }, YEAR_2026), YEAR_2026);
     const after = await q(`SELECT name, status, stage_reached, first_seen, last_seen, first_shipped_at FROM projects WHERE founder_id = $1 ORDER BY name`, [me.body.founder.id]);
     expect(after).toEqual(before);
   });

@@ -4,9 +4,10 @@ import { q, q1 } from "../db.js";
 import { AiError, llmJson } from "../ai/gateway.js";
 import type { Founder } from "../auth.js";
 import { classifyBatch } from "./classify.js";
-import { aiCandidates, computeCards, loadYear, type Card } from "./metrics.js";
+import { aiCandidates, computeCards, loadPeriod, type Card } from "./metrics.js";
 import { promoteSampleYearbook } from "../founders.js";
-import { asOfDate, clusterProjects, refreshProjectStatus, tagProjectGoals } from "./projects.js";
+import { clusterProjects, refreshProjectStatus, tagProjectGoals } from "./projects.js";
+import { asOfDate, founderPeriod, type Period } from "../period.js";
 
 /**
  * The yearbook is built in small steps so each HTTP call stays well inside a function's time limit.
@@ -22,28 +23,29 @@ const AI_OPTIONAL: Step[] = ["goals", "ideas", "followthrough", "skills", "write
 
 export const STEP_LABELS: Record<Step, string> = {
   classify: "Reading your AI chats", cluster: "Grouping work into projects", status: "Working out what shipped",
-  goals: "Comparing projects with your goal", metrics: "Counting the year", ideas: "Finding buried ideas",
+  goals: "Comparing projects with your goal", metrics: "Counting your period", ideas: "Finding buried ideas",
   followthrough: "Checking AI advice you used", skills: "Separating your skills from your AI's work",
   write_1: "Writing chapter 1", write_2: "Writing chapter 2", write_3: "Writing chapter 3",
-  write_opening: "Choosing your year's theme", recommend: "Writing next year's advice", finalize: "Binding the yearbook",
+  write_opening: "Choosing your theme", recommend: "Writing what to do next", finalize: "Binding the yearbook",
 };
 
 type Report = { id: string; pending_steps: Step[]; status: string; ai_status: Record<string, any>; share_slug: string | null };
 
-export async function ensureReport(founderId: string, year: number): Promise<Report> {
+export async function ensureReport(founderId: string, p: Period): Promise<Report> {
   const r = await q1<Report>(
-    `INSERT INTO reports (founder_id, year, pending_steps) VALUES ($1, $2, $3)
-     ON CONFLICT (founder_id, year) DO UPDATE SET updated_at = reports.updated_at
+    `INSERT INTO reports (founder_id, period_start, period_end, pending_steps) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (founder_id) DO UPDATE SET updated_at = reports.updated_at
      RETURNING id, pending_steps, status, ai_status, share_slug`,
-    [founderId, year, [...ALL_STEPS]]);
+    [founderId, p.start_date, p.end_date, [...ALL_STEPS]]);
   return r!;
 }
 
 /** Called after any import or MCP-driven rebuild: queue every step again. Classification is kept per event. */
-export async function queueRebuild(founderId: string, year: number) {
-  await ensureReport(founderId, year);
-  await q(`UPDATE reports SET pending_steps = $3, status = 'building', ai_status = '{}'::jsonb, updated_at = now()
-           WHERE founder_id = $1 AND year = $2`, [founderId, year, [...ALL_STEPS]]);
+export async function queueRebuild(founderId: string, p: Period) {
+  await ensureReport(founderId, p);
+  await q(`UPDATE reports SET pending_steps = $2, status = 'building', ai_status = '{}'::jsonb, updated_at = now(),
+             period_start = $3, period_end = $4
+           WHERE founder_id = $1`, [founderId, [...ALL_STEPS], p.start_date, p.end_date]);
 }
 
 export type StepResult = {
@@ -52,34 +54,34 @@ export type StepResult = {
 };
 
 export async function runStep(f: Founder): Promise<StepResult> {
-  const year = f.review_year;
-  const report = await ensureReport(f.id, year);
+  const period = founderPeriod(f);
+  const report = await ensureReport(f.id, period);
   const pending = report.pending_steps;
   if (pending.length === 0) return { done: true, step: null, label: null, remaining_steps: 0, progress: 1 };
   const step = pending[0];
-  const asOf = asOfDate(f);
+  const asOf = asOfDate(f, period);
   let detail: unknown;
   let aiError: string | undefined;
   let finished = true;
 
   try {
-    detail = await execute(step, f, year, asOf);
+    detail = await execute(step, f, period, asOf);
     if (step === "classify" && (detail as any).remaining > 0) finished = false;
   } catch (e) {
     if (e instanceof AiError && AI_OPTIONAL.includes(step)) {
       aiError = e.message;
-      await q(`UPDATE reports SET ai_status = ai_status || jsonb_build_object($3::text, jsonb_build_object('status','failed','error',$4::text))
-               WHERE founder_id = $1 AND year = $2`, [f.id, year, step, e.message]);
+      await q(`UPDATE reports SET ai_status = ai_status || jsonb_build_object($2::text, jsonb_build_object('status','failed','error',$3::text))
+               WHERE founder_id = $1`, [f.id, step, e.message]);
     } else {
       throw e;
     }
   }
   if (!aiError && AI_OPTIONAL.includes(step)) {
-    await q(`UPDATE reports SET ai_status = ai_status || jsonb_build_object($3::text, jsonb_build_object('status','ok'))
-             WHERE founder_id = $1 AND year = $2`, [f.id, year, step]);
+    await q(`UPDATE reports SET ai_status = ai_status || jsonb_build_object($2::text, jsonb_build_object('status','ok'))
+             WHERE founder_id = $1`, [f.id, step]);
   }
   const rest = finished ? pending.slice(1) : pending;
-  await q(`UPDATE reports SET pending_steps = $3, updated_at = now() WHERE founder_id = $1 AND year = $2`, [f.id, year, rest]);
+  await q(`UPDATE reports SET pending_steps = $2, updated_at = now() WHERE founder_id = $1`, [f.id, rest]);
   return {
     done: rest.length === 0, step, label: STEP_LABELS[step], remaining_steps: rest.length,
     progress: +(1 - rest.length / ALL_STEPS.length).toFixed(2), detail, ...(aiError ? { ai_error: aiError } : {}),
@@ -87,7 +89,7 @@ export async function runStep(f: Founder): Promise<StepResult> {
 }
 
 /**
- * Runs steps until done or the time budget is spent. Used by the MCP generate_year_review tool.
+ * Runs steps until done or the time budget is spent. Used by the MCP generate_review tool.
  * A new step starts only if the slowest step so far would still finish inside the budget, so one call
  * stays under the function time limit (10 seconds by default on Netlify).
  */
@@ -111,59 +113,59 @@ export function functionBudgetMs() {
   return Number(process.env.AFTERBUILD_STEP_BUDGET_MS) || 7000;
 }
 
-async function execute(step: Step, f: Founder, year: number, asOf: Date): Promise<unknown> {
+async function execute(step: Step, f: Founder, period: Period, asOf: Date): Promise<unknown> {
   switch (step) {
     case "classify": return classifyBatch(f.id, f.stated_goal);
     case "cluster": return clusterProjects(f.id);
-    case "status": return refreshProjectStatus(f.id, asOf);
+    case "status": return refreshProjectStatus(f.id, asOf, period);
     case "goals": return tagProjectGoals(f.id, f.stated_goal);
-    case "metrics": return stepMetrics(f, year, asOf);
-    case "ideas": return stepIdeas(f, year, asOf);
-    case "followthrough": return stepFollowthrough(f, year, asOf);
-    case "skills": return stepSkills(f, year, asOf);
-    case "write_1": return stepWrite(f, year, 1);
-    case "write_2": return stepWrite(f, year, 2);
-    case "write_3": return stepWrite(f, year, 3);
-    case "write_opening": return stepOpening(f, year);
-    case "recommend": return stepRecommend(f, year);
-    case "finalize": return stepFinalize(f, year, asOf);
+    case "metrics": return stepMetrics(f, period, asOf);
+    case "ideas": return stepIdeas(f, period, asOf);
+    case "followthrough": return stepFollowthrough(f, period, asOf);
+    case "skills": return stepSkills(f, period, asOf);
+    case "write_1": return stepWrite(f, period, 1);
+    case "write_2": return stepWrite(f, period, 2);
+    case "write_3": return stepWrite(f, period, 3);
+    case "write_opening": return stepOpening(f, period);
+    case "recommend": return stepRecommend(f, period);
+    case "finalize": return stepFinalize(f, period, asOf);
   }
 }
 
-async function saveCard(founderId: string, year: number, c: Card) {
+async function saveCard(founderId: string, c: Card) {
   await q(
-    `INSERT INTO insights (founder_id, year, category, card_key, chapter, title, body, numbers, items, evidence_event_ids, is_private, enough_data, sort)
-     VALUES ($1,$2,$3,$4,$5,$6,NULL,$7,$8,$9::uuid[],$10,$11,$12)
-     ON CONFLICT (founder_id, year, card_key) DO UPDATE SET category = EXCLUDED.category, chapter = EXCLUDED.chapter,
+    `INSERT INTO insights (founder_id, category, card_key, chapter, title, body, numbers, items, evidence_event_ids, is_private, enough_data, sort)
+     VALUES ($1,$2,$3,$4,$5,NULL,$6,$7,$8::uuid[],$9,$10,$11)
+     ON CONFLICT (founder_id, card_key) DO UPDATE SET category = EXCLUDED.category, chapter = EXCLUDED.chapter,
        title = EXCLUDED.title, body = NULL, numbers = EXCLUDED.numbers, items = EXCLUDED.items,
        evidence_event_ids = EXCLUDED.evidence_event_ids, is_private = EXCLUDED.is_private, enough_data = EXCLUDED.enough_data, sort = EXCLUDED.sort`,
-    [founderId, year, c.category, c.card_key, c.chapter, c.title, JSON.stringify(c.numbers), JSON.stringify(c.items),
+    [founderId, c.category, c.card_key, c.chapter, c.title, JSON.stringify(c.numbers), JSON.stringify(c.items),
       c.evidence_event_ids, c.is_private, c.enough_data, c.sort]);
 }
 
-async function stepMetrics(f: Founder, year: number, asOf: Date) {
-  const data = await loadYear(f.id, year, asOf);
-  const { cards, opening } = computeCards(data, { asOf, year, statedGoal: f.stated_goal });
-  await q(`DELETE FROM insights WHERE founder_id = $1 AND year = $2`, [f.id, year]);
-  await q(`DELETE FROM recommendations WHERE founder_id = $1 AND year = $2`, [f.id, year]);
-  for (const c of cards) await saveCard(f.id, year, c);
+async function stepMetrics(f: Founder, period: Period, asOf: Date) {
+  const data = await loadPeriod(f.id, period);
+  const { cards, opening } = computeCards(data, { asOf, period, statedGoal: f.stated_goal });
+  await q(`DELETE FROM insights WHERE founder_id = $1`, [f.id]);
+  await q(`DELETE FROM recommendations WHERE founder_id = $1`, [f.id]);
+  for (const c of cards) await saveCard(f.id, c);
   // Placeholders for the AI-judged cards so the yearbook layout is complete even before those steps run.
   const placeholders: Card[] = [
     { card_key: "buried_ideas", category: "buried_ideas", chapter: 3, title: "Ideas you left in your chats", numbers: {}, items: [], evidence_event_ids: [], is_private: true, enough_data: false, sort: 50 },
     { card_key: "ai_followthrough", category: "ai_followthrough", chapter: 3, title: "Advice you used vs advice you dropped", numbers: { best_effort: true }, items: [], evidence_event_ids: [], is_private: false, enough_data: false, sort: 51 },
     { card_key: "skills", category: "skills", chapter: 3, title: "Skills you built and work your AI did", numbers: {}, items: [], evidence_event_ids: [], is_private: false, enough_data: false, sort: 52 },
   ];
-  for (const c of placeholders) await saveCard(f.id, year, c);
-  await q(`UPDATE reports SET generated = jsonb_set(generated, '{opening}', $3::jsonb) WHERE founder_id = $1 AND year = $2`,
-    [f.id, year, JSON.stringify(opening)]);
+  for (const c of placeholders) await saveCard(f.id, c);
+  await q(`UPDATE reports SET generated = jsonb_set(generated, '{opening}', $2::jsonb) WHERE founder_id = $1`,
+    [f.id, JSON.stringify(opening)]);
   return { cards: cards.length, opening };
 }
 
-async function updateAiCard(founderId: string, year: number, key: string, patch: { title?: string; numbers?: object; items?: unknown[]; evidence?: string[]; enough?: boolean }) {
-  await q(`UPDATE insights SET title = COALESCE($4, title), numbers = COALESCE($5::jsonb, numbers), items = COALESCE($6::jsonb, items),
-             evidence_event_ids = COALESCE($7::uuid[], evidence_event_ids), enough_data = COALESCE($8, enough_data)
-           WHERE founder_id = $1 AND year = $2 AND card_key = $3`,
-    [founderId, year, key, patch.title ?? null, patch.numbers ? JSON.stringify(patch.numbers) : null,
+async function updateAiCard(founderId: string, key: string, patch: { title?: string; numbers?: object; items?: unknown[]; evidence?: string[]; enough?: boolean }) {
+  await q(`UPDATE insights SET title = COALESCE($3, title), numbers = COALESCE($4::jsonb, numbers), items = COALESCE($5::jsonb, items),
+             evidence_event_ids = COALESCE($6::uuid[], evidence_event_ids), enough_data = COALESCE($7, enough_data)
+           WHERE founder_id = $1 AND card_key = $2`,
+    [founderId, key, patch.title ?? null, patch.numbers ? JSON.stringify(patch.numbers) : null,
       patch.items ? JSON.stringify(patch.items) : null, patch.evidence ?? null, patch.enough ?? null]);
 }
 
@@ -175,8 +177,8 @@ const IdeasSchema = z.object({
   ideas: z.array(z.object({ title: z.string().max(80), why_it_matters: z.string().max(200), event_ids: z.array(z.string()).min(1) })).max(5),
 });
 
-async function stepIdeas(f: Founder, year: number, asOf: Date) {
-  const data = await loadYear(f.id, year, asOf);
+async function stepIdeas(f: Founder, period: Period, asOf: Date) {
+  const data = await loadPeriod(f.id, period);
   const { ideas, projectNames } = aiCandidates(data);
   if (ideas.length === 0) return { skipped: "no unbuilt ideas found" };
   const out = await llmJson({ tier: "fast", maxTokens: 1500,
@@ -191,7 +193,7 @@ async function stepIdeas(f: Founder, year: number, asOf: Date) {
     return { title: i.title, why_it_matters: i.why_it_matters, mentions: ids.length, first_mentioned: first?.date ?? null,
       source: first?.source ?? null, event_ids: ids };
   }).filter((i) => i.event_ids.length > 0);
-  await updateAiCard(f.id, year, "buried_ideas", {
+  await updateAiCard(f.id, "buried_ideas", {
     title: items.length ? `${items.length} idea${items.length === 1 ? "" : "s"} you left in your chats` : "No strong unbuilt ideas found",
     numbers: { ideas: items.length, candidates: ideas.length }, items, evidence: items.flatMap((i) => i.event_ids),
     enough: out.enough_data && items.length > 0 });
@@ -204,8 +206,8 @@ const FollowSchema = z.object({
   dropped: z.array(z.object({ advice: z.string().max(160), event_ids: z.array(z.string()).min(1) })).max(4),
 });
 
-async function stepFollowthrough(f: Founder, year: number, asOf: Date) {
-  const data = await loadYear(f.id, year, asOf);
+async function stepFollowthrough(f: Founder, period: Period, asOf: Date) {
+  const data = await loadPeriod(f.id, period);
   const { advice } = aiCandidates(data);
   if (advice.length < 3) return { skipped: "fewer than 3 pieces of concrete advice" };
   const later = data.events.filter((e) => e.project_id).map((e) => ({ event_id: e.id, date: new Date(e.occurred_at).toISOString().slice(0, 10),
@@ -217,7 +219,7 @@ async function stepFollowthrough(f: Founder, year: number, asOf: Date) {
   const used = out.used.map((u) => ({ ...u, event_ids: keepKnown(u.event_ids, known) })).filter((u) => u.event_ids.length);
   const dropped = out.dropped.map((u) => ({ ...u, event_ids: keepKnown(u.event_ids, known) })).filter((u) => u.event_ids.length);
   const enough = out.confidence !== "low" && used.length + dropped.length > 0;
-  await updateAiCard(f.id, year, "ai_followthrough", {
+  await updateAiCard(f.id, "ai_followthrough", {
     title: enough ? `You used ${used.length} pieces of AI advice and dropped ${dropped.length}` : "Not enough signal to check AI advice",
     numbers: { best_effort: true, confidence: out.confidence, used: used.length, dropped: dropped.length },
     items: [{ kind: "used", entries: used }, { kind: "dropped", entries: dropped }],
@@ -231,8 +233,8 @@ const SkillsSchema = z.object({
   ai_did_for_you: z.array(z.object({ work: z.string().max(60), evidence: z.string().max(160), event_ids: z.array(z.string()).min(1) })).max(6),
 });
 
-async function stepSkills(f: Founder, year: number, asOf: Date) {
-  const data = await loadYear(f.id, year, asOf);
+async function stepSkills(f: Founder, period: Period, asOf: Date) {
+  const data = await loadPeriod(f.id, period);
   const { skills, ownWork } = aiCandidates(data);
   if (skills.length < 3) return { skipped: "fewer than 3 learning topics" };
   const out = await llmJson({ tier: "fast", maxTokens: 1500,
@@ -241,7 +243,7 @@ async function stepSkills(f: Founder, year: number, asOf: Date) {
   const known = new Set([...skills.map((s) => s.event_id), ...ownWork.map((o) => o.event_id)]);
   const built = out.skills_built.map((s) => ({ ...s, event_ids: keepKnown(s.event_ids, known) })).filter((s) => s.event_ids.length);
   const aiDid = out.ai_did_for_you.map((s) => ({ ...s, event_ids: keepKnown(s.event_ids, known) })).filter((s) => s.event_ids.length);
-  await updateAiCard(f.id, year, "skills", {
+  await updateAiCard(f.id, "skills", {
     title: built.length || aiDid.length ? `${built.length} skills you built, ${aiDid.length} jobs your AI did for you` : "Not enough data to separate skills",
     numbers: { skills_built: built.length, ai_did: aiDid.length },
     items: [{ column: "skills_you_built", entries: built }, { column: "work_your_ai_did", entries: aiDid }],
@@ -251,10 +253,10 @@ async function stepSkills(f: Founder, year: number, asOf: Date) {
 
 const WriteSchema = z.object({ cards: z.array(z.object({ card_key: z.string(), body: z.string().max(400) })) });
 
-async function stepWrite(f: Founder, year: number, chapter: number) {
+async function stepWrite(f: Founder, period: Period, chapter: number) {
   const cards = await q<{ id: string; card_key: string; title: string; numbers: any; items: any; enough_data: boolean; evidence_event_ids: string[] }>(
     `SELECT id, card_key, title, numbers, items, enough_data, evidence_event_ids FROM insights
-     WHERE founder_id = $1 AND year = $2 AND chapter = $3 ORDER BY sort`, [f.id, year, chapter]);
+     WHERE founder_id = $1 AND chapter = $2 ORDER BY sort`, [f.id, chapter]);
   if (!cards.length) return { skipped: "no cards" };
   const evIds = [...new Set(cards.flatMap((c) => c.evidence_event_ids.slice(0, 4)))];
   const ev = evIds.length ? await q<{ id: string; t: string }>(
@@ -263,13 +265,13 @@ async function stepWrite(f: Founder, year: number, chapter: number) {
   const payload = cards.map((c) => ({ card_key: c.card_key, headline: c.title, enough_data: c.enough_data, numbers: c.numbers,
     items: JSON.stringify(c.items).slice(0, 1500), sample_evidence: c.evidence_event_ids.slice(0, 4).map((id) => evMap.get(id)).filter(Boolean) }));
   const out = await llmJson({ tier: "writer", maxTokens: 1800,
-    system: `You write the body text of cards in chapter ${chapter} of a founder's year-in-review yearbook. The headline is already written. For each card write one or two short sentences (under 40 words) that explain what the numbers mean for the founder, in second person. If enough_data is false, write one sentence saying what data would make this card work. Write "linked to shipped work", never "caused".`,
+    system: `You write the body text of cards in chapter ${chapter} of a founder's look-back yearbook covering ${period.label}. The headline is already written. For each card write one or two short sentences (under 40 words) that explain what the numbers mean for the founder, in second person. If enough_data is false, write one sentence saying what data would make this card work. Write "linked to shipped work", never "caused".`,
     user: JSON.stringify({ stated_goal: f.stated_goal, cards: payload, schema: "{ cards: [{ card_key, body }] }" }) }, WriteSchema);
   const keys = new Set(cards.map((c) => c.card_key));
   let written = 0;
   for (const c of out.cards) {
     if (!keys.has(c.card_key)) continue;
-    await q(`UPDATE insights SET body = $4 WHERE founder_id = $1 AND year = $2 AND card_key = $3`, [f.id, year, c.card_key, c.body]);
+    await q(`UPDATE insights SET body = $3 WHERE founder_id = $1 AND card_key = $2`, [f.id, c.card_key, c.body]);
     written++;
   }
   return { written };
@@ -277,50 +279,58 @@ async function stepWrite(f: Founder, year: number, chapter: number) {
 
 const OpeningSchema = z.object({ theme: z.string().max(60), summary: z.string().max(220) });
 
-async function stepOpening(f: Founder, year: number) {
-  const rep = await q1<{ generated: any }>(`SELECT generated FROM reports WHERE founder_id = $1 AND year = $2`, [f.id, year]);
-  const cards = await q<{ card_key: string; title: string }>(`SELECT card_key, title FROM insights WHERE founder_id = $1 AND year = $2 AND enough_data ORDER BY chapter, sort`, [f.id, year]);
+async function stepOpening(f: Founder, period: Period) {
+  const rep = await q1<{ generated: any }>(`SELECT generated FROM reports WHERE founder_id = $1`, [f.id]);
+  const cards = await q<{ card_key: string; title: string }>(`SELECT card_key, title FROM insights WHERE founder_id = $1 AND enough_data ORDER BY chapter, sort`, [f.id]);
   const out = await llmJson({ tier: "writer", maxTokens: 400,
-    system: `Choose the theme of a founder's ${year} in two to five words, to complete the sentence "Your ${year} was a year of ...". Then write a one-line summary (under 30 words) of their year from the numbers and headlines.`,
+    system: `Choose the theme of a founder's ${period.label} in two to five words, to complete the sentence "${openingLead(period)} ...". Then write a one-line summary (under 30 words) of that time from the numbers and headlines.`,
     user: JSON.stringify({ opening_numbers: rep?.generated?.opening ?? {}, headlines: cards, schema: "{ theme, summary }" }) }, OpeningSchema);
-  const theme = out.theme.replace(/^(a year of\s+)/i, "").replace(/\.$/, "");
-  await q(`UPDATE reports SET theme = $3, summary = $4 WHERE founder_id = $1 AND year = $2`, [f.id, year, theme, out.summary]);
+  const theme = out.theme.replace(/^(a (year|quarter|stretch|season|period) of\s+)/i, "").replace(/\.$/, "");
+  await q(`UPDATE reports SET theme = $2, summary = $3 WHERE founder_id = $1`, [f.id, theme, out.summary]);
   return { theme };
 }
 
 const RecSchema = z.object({ recommendations: z.array(z.object({ title: z.string().max(80), body: z.string().max(240), based_on: z.array(z.string()).min(1) })).min(1).max(5) });
 
-async function stepRecommend(f: Founder, year: number) {
+async function stepRecommend(f: Founder, period: Period) {
   const ins = await q<{ id: string; card_key: string; category: string; title: string; body: string | null }>(
-    `SELECT id, card_key, category, title, body FROM insights WHERE founder_id = $1 AND year = $2 AND enough_data AND chapter < 4 ORDER BY chapter, sort`, [f.id, year]);
+    `SELECT id, card_key, category, title, body FROM insights WHERE founder_id = $1 AND enough_data AND chapter < 4 ORDER BY chapter, sort`, [f.id]);
   if (ins.length < 2) return { skipped: "not enough insights" };
   const out = await llmJson({ tier: "writer", maxTokens: 1200,
-    system: "Read a founder's yearbook insights and write 3 to 5 plain recommendations for next year. Each must be tied to one or more insights by card_key in based_on. Short, kind, specific.",
+    system: "Read a founder's yearbook insights and write 3 to 5 plain recommendations for the next stretch of work. Each must be tied to one or more insights by card_key in based_on. Short, kind, specific.",
     user: JSON.stringify({ insights: ins.map((i) => ({ card_key: i.card_key, title: i.title, body: i.body })), schema: "{ recommendations: [{ title, body, based_on }] }" }) }, RecSchema);
   const idByKey = new Map(ins.map((i) => [i.card_key, i.id]));
-  await q(`DELETE FROM recommendations WHERE founder_id = $1 AND year = $2`, [f.id, year]);
+  await q(`DELETE FROM recommendations WHERE founder_id = $1`, [f.id]);
   let n = 0;
   const items: unknown[] = [];
   for (const r of out.recommendations) {
     const based = r.based_on.map((k) => idByKey.get(k)).filter(Boolean) as string[];
     if (!based.length) continue;
-    await q(`INSERT INTO recommendations (founder_id, year, title, body, based_on_insight_ids, sort) VALUES ($1,$2,$3,$4,$5::uuid[],$6)`,
-      [f.id, year, r.title, r.body, based, n]);
+    await q(`INSERT INTO recommendations (founder_id, title, body, based_on_insight_ids, sort) VALUES ($1,$2,$3,$4::uuid[],$5)`,
+      [f.id, r.title, r.body, based, n]);
     items.push({ title: r.title, body: r.body, based_on_insight_ids: based, based_on_card_keys: r.based_on.filter((k) => idByKey.has(k)) });
     n++;
   }
-  await saveCard(f.id, year, { card_key: "next_year", category: "recommendation", chapter: 4,
-    title: n ? `${n} things to do differently next year` : "No recommendations yet", numbers: { recommendations: n }, items,
+  await saveCard(f.id, { card_key: "next_year", category: "recommendation", chapter: 4,
+    title: n ? `${n} things to do differently ${period.is_calendar_year ? "next year" : "next"}` : "No recommendations yet", numbers: { recommendations: n }, items,
     evidence_event_ids: [], is_private: false, enough_data: n > 0, sort: 90 });
   return { recommendations: n };
 }
 
-export async function stepFinalize(f: Founder, year: number, asOf: Date) {
-  const slug = (await q1<{ share_slug: string | null }>(`SELECT share_slug FROM reports WHERE founder_id = $1 AND year = $2`, [f.id, year]))?.share_slug
+export async function stepFinalize(f: Founder, period: Period, asOf: Date) {
+  const slug = (await q1<{ share_slug: string | null }>(`SELECT share_slug FROM reports WHERE founder_id = $1`, [f.id]))?.share_slug
     ?? randomBytes(6).toString("base64url").toLowerCase().replace(/[^a-z0-9]/g, "x");
-  await q(`UPDATE reports SET status = 'ready', share_slug = $3, generated_at = now(),
-             generated = generated || jsonb_build_object('as_of', $4::text, 'year', $2::int)
-           WHERE founder_id = $1 AND year = $2`, [f.id, year, slug, asOf.toISOString().slice(0, 10)]);
-  const promoted = f.is_sample ? await promoteSampleYearbook(f.id, year) : false;
+  await q(`UPDATE reports SET status = 'ready', share_slug = $2, generated_at = now(),
+             generated = generated || jsonb_build_object('as_of', $3::text, 'period_start', $4::text, 'period_end', $5::text)
+           WHERE founder_id = $1`, [f.id, slug, asOf.toISOString().slice(0, 10), period.start_date, period.end_date]);
+  const promoted = f.is_sample ? await promoteSampleYearbook(f.id, period) : false;
   return { share_slug: slug, promoted_to_sample_template: promoted };
+}
+
+/** "Your 2026 was a year of", "Your Q3 2026 was a quarter of", "Your last 30 days were". */
+export function openingLead(p: Period): string {
+  if (p.is_calendar_year) return `Your ${p.label} was a year of`;
+  if (/^Q\d /.test(p.label)) return `Your ${p.label} was a quarter of`;
+  if (p.preset === "last_30_days" || p.preset === "last_90_days") return `Your ${p.label.toLowerCase()} were a stretch of`;
+  return `Your ${p.label} was a stretch of`;
 }

@@ -1,13 +1,18 @@
 import { q1 } from "../db.js";
 import type { ChatSource, ConversationDigest } from "./conversations.js";
 import { insertEvents } from "./events.js";
+import type { Period } from "../period.js";
 
 const ACTOR: Record<ChatSource, string> = { chatgpt: "ChatGPT", claude: "Claude" };
 
-/** Turns conversation digests into unclassified activity events. Only conversations in the review year are kept. */
-export async function importConversations(founderId: string, year: number, source: ChatSource, convs: ConversationDigest[], label?: string) {
-  const start = Date.UTC(year, 0, 1);
-  const end = Date.UTC(year + 1, 0, 1);
+/**
+ * Turns conversation digests into unclassified activity events. Only conversations started inside the review
+ * period are kept, so the founder never pays AI time for chats outside it. Widening the period later means
+ * importing the file again (duplicates are skipped).
+ */
+export async function importConversations(founderId: string, period: Period, source: ChatSource, convs: ConversationDigest[], label?: string) {
+  const start = period.start.getTime();
+  const end = period.end.getTime();
   const inYear = convs.filter((c) => {
     const t = Date.parse(c.created_at);
     return t >= start && t < end;
@@ -42,9 +47,9 @@ export async function importConversations(founderId: string, year: number, sourc
   return {
     source_id: src!.id,
     received: convs.length,
-    in_year: inYear.length,
+    in_period: inYear.length,
     imported: ids.length,
     skipped_duplicates: inYear.length - ids.length,
-    skipped_other_years: convs.length - inYear.length,
+    skipped_outside_period: convs.length - inYear.length,
   };
 }
