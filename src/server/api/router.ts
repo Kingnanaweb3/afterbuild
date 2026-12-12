@@ -41,11 +41,15 @@ export async function handleApi(req: Request): Promise<Response> {
 const UUID = z.string().uuid();
 
 // ---------- Health ----------
+const AI_ENV_NAMES = ["ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "NETLIFY_AI_GATEWAY_KEY", "NETLIFY_AI_GATEWAY_URL",
+  "NETLIFY_AI_GATEWAY_BASE_URL", "OPENAI_API_KEY", "OPENAI_BASE_URL"] as const;
 route("GET", "/health", async () => {
   const row = await q1<{ now: string; sample: boolean }>(
     `SELECT now()::text AS now, EXISTS (SELECT 1 FROM founders WHERE is_sample_template) AS sample`);
   return json({ ok: true, database: "netlify-database", db_time: row?.now, sample_seeded: row?.sample,
-    ai_gateway_configured: Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_BASE_URL) });
+    ai_gateway_configured: Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_BASE_URL),
+    // Which AI settings this function can see, as yes or no only. Values are never shown.
+    ai_env_present: Object.fromEntries(AI_ENV_NAMES.map((n) => [n, Boolean(process.env[n])])) });
 });
 
 // ---------- Founder session ----------

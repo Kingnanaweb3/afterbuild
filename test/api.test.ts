@@ -132,5 +132,6 @@ describe("API", () => {
     expect(bad.body.error.code).toBe("invalid_json");
     const health = await api("GET", "/health");
     expect(health.body).toMatchObject({ ok: true, sample_seeded: true, ai_gateway_configured: false });
+    expect(health.body.ai_env_present).toMatchObject({ ANTHROPIC_API_KEY: false, NETLIFY_AI_GATEWAY_KEY: false });
   });
 });
