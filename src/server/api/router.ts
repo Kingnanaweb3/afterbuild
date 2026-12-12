@@ -58,7 +58,16 @@ route("POST", "/founders", async (req) => {
   const body = parseWith<z.infer<typeof NewFounder>>(NewFounder, await readJson(req));
   return json(await createFounder(body), 201);
 });
-route("POST", "/sample", async () => json(await cloneSample(), 201));
+route("POST", "/sample", async () => {
+  const copy = await cloneSample();
+  // Until the first visitor's build finishes and is handed back to the template, the copy has no yearbook.
+  // Queue one so GET /yearbook says "building" and the front end knows to run the build steps.
+  const f = await q1<{ period_start: string; period_end: string; period_preset: string }>(
+    `SELECT period_start::text AS period_start, period_end::text AS period_end, period_preset FROM founders WHERE id = $1`, [copy.founder_id]);
+  const hasReport = await q1(`SELECT 1 FROM reports WHERE founder_id = $1`, [copy.founder_id]);
+  if (!hasReport) await queueRebuild(copy.founder_id, founderPeriod(f!));
+  return json(copy, 201);
+});
 route("GET", "/me", authed(async (_req, f) => json({ founder: f, period: publicPeriod(founderPeriod(f)), ...(await summary(f.id)) })));
 const PatchMe = z.object({ display_name: z.string().max(80).nullish(), stated_goal: z.string().min(3).max(300).nullish() });
 route("PATCH", "/me", authed(async (req, f) => {
