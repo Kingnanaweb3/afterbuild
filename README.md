@@ -13,40 +13,49 @@ Built for **Netlify Unwrapped 2026** (track 2, year in review).
 | Sample review | https://afterbuildwrap.netlify.app/review?sample |
 | Dashboard | https://afterbuildwrap.netlify.app/dashboard (opens once you have a review or the sample) |
 | MCP endpoint for agents | https://afterbuildwrap.netlify.app/mcp |
-| Pitch deck (in this repo) | [docs/pitch-deck.html](docs/pitch-deck.html), with its source in [docs/pitch-deck/](docs/pitch-deck/) |
-| Pitch deck (claude.ai) | https://claude.ai/artifact/16gRXCDrGYPMpKsYnTkZ7K |
-| App design (claude.ai) | https://claude.ai/artifact/GXXWVAZQ2bkMkwSVHmooAM |
 
-The two claude.ai links only open for people the owner has shared them with. The copy of the deck in this repo opens for anyone.
+
 
 ## The problem
 
-Founders now build with AI every day. Plans are worked out in ChatGPT and Claude, code lands in GitHub, and agents run tasks in the background. A year of that leaves hundreds of chats and dozens of repos, but no honest record of what actually happened.
+Founders now build with AI every single day. Ideas are explored in ChatGPT and Claude, strategies are debated, products are prototyped, code is shipped to GitHub, and AI agents quietly take on tasks in the background. Every decision, experiment, breakthrough, and setback leaves a digital trail.
 
-Year-in-review products count things: messages sent, hours spent, streaks kept. They can't tell a shipped project from a dropped one, and they can't say where a founder keeps getting stuck. So the same mistakes repeat the next year.
+But after a year, that trail is scattered across hundreds of conversations, dozens of repositories, countless prompts, and unfinished experiments. There's no single place that tells the full story of what a founder actually built, what made it to production, what was abandoned, what worked, or what kept getting in the way.
+
+Today's year-in-review products measure activity: messages sent, hours spent, projects started, and streaks maintained. But activity isn't progress. They can't distinguish a weekend experiment from a product that found traction, an ambitious idea from a shipped feature, or a recurring bottleneck from a one-off setback.
+
+Founders don't just need another activity report. They need an honest account of their year: what they accomplished, how they worked, where they lost momentum, which patterns kept holding them back, and what they should do differently next. Without that understanding, founders risk spending another year repeating the same mistakes, chasing the same distractions, and solving the same problems.
 
 ## The product
 
-Afterbuild is a look-back for people who build with AI. You bring your chat exports and your GitHub name, pick any period from 7 days to 2 years, and Afterbuild gives you a review in four chapters:
+Afterbuild turns your scattered AI activity into a clear, evidence-backed story of what you actually accomplished.
 
-1. **What you built:** every project with a status (shipped, active, stalled or dropped) and the stage it reached.
-2. **What you didn't see:** where your projects stall, the blockers that repeat, your pace, and how much of your work went to your stated goal.
-3. **What your AI really did:** tasks your agents logged and failed, tools you paid for twice, ideas you never built, and AI advice you actually used.
-4. **What's next:** recommendations for the next period, based on the patterns above.
+Bring your ChatGPT and Claude conversation exports, connect your GitHub account, and choose any period from 7 days to 2 years. Afterbuild analyzes your conversations, repositories, projects, and logged agent activity to reconstruct your building journey in four chapters:
 
-You can keep the review private or share one link. A dashboard lets you rename or merge projects, and agents can keep logging work so the next review builds itself.
+1. **What you built:** Get a complete picture of every project you worked on, from early experiments to finished products. Each project is classified as shipped, active, stalled, or dropped, with a clear view of how far it progressed and what came out of your effort.
+
+2. **What you didn't see:** Discover the patterns hiding in your work. See where projects repeatedly stall, which blockers keep slowing you down, how consistently you make progress, and how much of your time and effort actually went toward the goals you set.
+
+3. **What your AI really did:** Go beyond counting prompts and conversations. See what your AI agents worked on, which tasks succeeded or failed, where you paid for overlapping tools, which ideas never made it beyond the conversation, and which AI recommendations you actually put into practice.
+
+4. **What's next:** Turn everything you've learned into a practical plan for your next building cycle. Get recommendations grounded in your actual work patterns, recurring bottlenecks, unfinished projects, and progress toward your goals.
+
+Your review is yours to control. Keep it completely private or share it through a single link. Inside your dashboard, you can rename, organize, or merge projects to keep your history accurate. And with agents continuously logging their work, Afterbuild can keep building your record in the background, making every future review richer, more complete, and easier to generate.
+
+**The result isn't another productivity score or a recap of how busy you were. It's an honest record of what you built, what got in your way, and what you should do differently next.**
+
 
 ## How it solves the problem
 
 ### The story
 
-Our sample founder spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos and 18 projects. In December they wanted to know what the year had added up to, and they couldn't say. They remembered being busy. They didn't remember which projects they finished or why the rest stopped.
+A indie. hacker spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos and 18 projects. In December they wanted to know what the year had added up to, and they couldn't say. They remembered being busy. They didn't remember which projects they finished or why the rest stopped.
 
 They dropped their exports into Afterbuild. A minute later the review told them plainly: 5 of the 18 projects shipped. 7 of the 13 unfinished ones stopped at the same stage, deploying. Login and sign-up problems blocked 4 projects. Their time to ship fell from 60 days in the first quarter to 35 in the last, and about 44% of their work went to the goal they had set. Each card linked to the chats and commits behind it, so they could check every claim.
 
 For the first time they could see the pattern, and the last chapter turned it into recommendations for the next year.
 
-(The sample founder is generated data that ships with the app, so anyone can try it at the sample review link above.)
+
 
 ### The core problem, and how Afterbuild answers it
 
@@ -58,7 +67,7 @@ For the first time they could see the pattern, and the last chapter turned it in
 | AI summaries can make things up | Code computes every number. AI only writes the words, and any source it cites that wasn't in its input is dropped |
 | A yearly review comes too late | Works on any period, from the last 7 days to the last 2 years |
 
-## Unique features
+## Our unique features
 
 - **Any period, not just a year:** this year, last quarter, the last 30 days or your own dates. The cards, comparisons and wording all follow the period.
 - **Honest numbers:** every number on every card is computed in code from the database. The AI never invents a figure.
