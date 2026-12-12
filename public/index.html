@@ -1,4 +1,352 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afterbuild</title></head>
-<body><main><h1>Afterbuild</h1><p>Your year as a founder, told from what you actually built.</p>
-<p>The front end is on its way. The API lives at <code>/api</code> and the MCP server at <code>/mcp</code>. Try <a href="/api/health">/api/health</a>.</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterbuild · See what you actually built</title>
+<meta name="description" content="Turn your AI chats and GitHub into an honest review of any period: what shipped, what stalled, and why.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Urbanist:wght@300..700&family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='9' fill='%23e07b24'/%3E%3Cpath d='M9.5 22 16 9.5 22.5 22M12.3 17h7.4' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+.frame{max-width:1640px;margin:0 auto;padding:0 clamp(20px,6vw,104px)}
+.hero{position:relative;padding-top:clamp(56px,6vw,96px);text-align:center}
+.hero h1{position:relative;display:inline-block;margin:0;font-size:clamp(46px,4.6vw + 14px,86px);line-height:1;color:var(--ink)}
+.hero h1 .w{display:inline-block}
+.lede{margin:22px auto 0;max-width:520px;font-size:18px;line-height:1.55;color:var(--muted)}
+.dash{position:absolute;width:30px;height:24px;left:-26px;top:-14px}
+.float{position:absolute;z-index:2;pointer-events:none}
+.float svg{overflow:visible}
+.pill-sage{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:14px;background:linear-gradient(180deg,var(--sage-hi),var(--sage) 55%,var(--sage-lo));color:var(--sage-ink);font-weight:700;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 26px -14px rgba(110,140,50,.6)}
+.pill-white{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:linear-gradient(180deg,#fff,#f5f5f3);font-size:13px;font-weight:600;box-shadow:var(--ring),0 16px 30px -16px rgba(23,23,26,.45)}
+.pill-white i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cta{position:relative;display:flex;margin-top:34px;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+.cta .main{position:relative;rotate:-4deg;display:inline-flex}
+.ringx{position:absolute;inset:-12px -16px;border-radius:999px;box-shadow:0 0 0 1px rgba(224,123,36,.16),inset 0 1px 0 rgba(255,255,255,.8);background:rgba(255,255,255,.28);pointer-events:none}
+.ringx.two{inset:-25px -33px;box-shadow:0 0 0 1px rgba(224,123,36,.09);background:rgba(255,255,255,.16)}
+.ringx.three{inset:-39px -51px;box-shadow:0 0 0 1px rgba(224,123,36,.05);background:none}
+.buddy{position:absolute;right:-24px;top:-22px;z-index:3;display:flex;rotate:12deg;filter:drop-shadow(0 10px 12px rgba(160,80,20,.35))}
+.cta .main .btn svg{width:13px;height:13px}
+.ctadash{position:absolute;left:-84px;top:50%;width:26px;height:30px;margin-top:-30px}
+.spark{position:absolute;pointer-events:none;z-index:1}
+.spark svg{display:block;animation:twinkle 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes twinkle{0%,100%{transform:scale(.55) rotate(0deg);opacity:.55}50%{transform:scale(1) rotate(45deg);opacity:1}}
+html.js header.nav{animation:navdown .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes navdown{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+.dots{display:none;justify-content:center;gap:6px;margin-top:18px}
+.dots i{width:7px;height:7px;border-radius:999px;background:rgba(23,23,26,.15);transition:width .35s,background .35s}
+.dots i.on{width:22px;background:var(--accent)}
+.cta .main .btn{position:relative;min-height:54px;padding:0 30px;font-size:16px}
+.cta .glow{position:absolute;inset:-30px -40px;border-radius:999px;background:radial-gradient(closest-side,rgba(224,123,36,.2),rgba(224,123,36,0));z-index:-1}
+.fanwrap{position:relative;margin:64px auto 0;max-width:1100px;padding-bottom:30px}
+.fanbg{position:absolute;inset:40px 0 -40px;background:radial-gradient(55% 60% at 50% 65%,#fbe3cf 0%,rgba(251,227,207,0) 70%),radial-gradient(40% 50% at 15% 40%,var(--mint),rgba(238,244,241,0) 70%),radial-gradient(40% 50% at 85% 40%,var(--lav),rgba(244,242,251,0) 70%);z-index:-1}
+.bgword{position:absolute;left:0;right:0;top:150px;text-align:center;font-family:var(--sans);font-size:clamp(70px,14vw,220px);font-weight:800;letter-spacing:-.04em;color:rgba(110,150,135,.12);white-space:nowrap;pointer-events:none;overflow:hidden}
+.fan{position:absolute;left:50%;top:0;width:250px;height:330px;padding:16px;border:0;border-radius:26px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:12px;text-align:left;font:inherit;background:linear-gradient(180deg,#fff,#fbfaf8);color:var(--ink);box-shadow:var(--ring),0 24px 50px -28px rgba(23,23,26,.4);transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.fan .face{flex:1;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.fan .st{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.85);font-size:11px;font-weight:600;color:var(--ink);box-shadow:0 4px 10px -6px rgba(23,23,26,.3)}
+.fan .st i{width:6px;height:6px;border-radius:50%}
+.fan .big{font-family:var(--serif);font-size:44px;line-height:1;letter-spacing:-.01em}
+.fan .sub{font-size:14px;line-height:1.4;color:var(--muted);padding:0 4px 2px}
+.fan.dark{background:radial-gradient(90% 45% at 50% 0%,rgba(255,255,255,.1),rgba(255,255,255,0) 70%),linear-gradient(180deg,#2c2c31,#17171a);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 50px -28px rgba(23,23,26,.6)}
+.fan.dark .face{background:transparent!important;color:#fff}
+.fan.dark .big{font-size:27px;line-height:1.15}
+.fan.dark .sub{color:#c9c8cc}
+#stage{height:440px}
+@media (max-width:640px){#stage{height:330px}}
+.note-script{font-family:var(--script);font-size:22px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.center{text-align:center;max-width:720px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+h2.big{margin:0;font-size:clamp(36px,3.6vw + 10px,60px);line-height:1.04}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:64px;align-items:start}
+.scard{position:relative;padding:28px;border-radius:26px;display:flex;flex-direction:column;gap:12px;min-height:340px;box-shadow:var(--ring),0 30px 60px -48px rgba(23,23,26,.4)}
+.scard:nth-child(1){background:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f9f9f8,#f1f1ef);margin-top:80px}
+.scard:nth-child(2){background:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,#fff6ee,#fde9d8)}
+.scard:nth-child(3){background:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(180deg,#f5f7fc,#e6ecf7);margin-top:80px}
+.scard h3{margin:0;font-size:28px;line-height:1.1}
+.scard p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.scard .num{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.draw{margin-top:auto;height:120px;position:relative}
+.bub{position:absolute;padding:8px 12px;border-radius:14px 14px 14px 4px;background:#fff;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 10px 20px -14px rgba(23,23,26,.45);transition:translate .7s cubic-bezier(.34,1.56,.64,1),opacity .5s}
+.rowx{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.8);font-size:13px;font-weight:600;margin-bottom:6px;transition:translate .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.book{display:flex;gap:6px;align-items:flex-end;height:100%}
+.book span{flex:1;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#fff,#eef1f8);box-shadow:var(--ring);transition:height .8s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+html.js .scard:not(.on) .bub{opacity:0;translate:0 24px}
+html.js .scard:not(.on) .rowx{opacity:0;translate:-24px 0}
+html.js .scard:not(.on) .book span{height:12px!important}
+@media (max-width:980px){.hide-md{display:none!important}}
+@media (max-width:900px){.steps3{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:calc(-1*clamp(20px,6vw,104px));margin-right:calc(-1*clamp(20px,6vw,104px));padding:4px clamp(20px,6vw,104px) 24px;scrollbar-width:none;margin-top:48px}
+.steps3::-webkit-scrollbar{display:none}
+.scard{flex:0 0 min(80vw,320px);scroll-snap-align:center;margin-top:0!important;min-height:330px}
+.dots{display:flex}}
+@media (max-width:900px){.hero h1{font-size:clamp(46px,2.4vw + 38px,62px)}}
+@media (max-width:640px){.hide-sm{display:none!important}.fan{width:200px;height:280px}.fan .big{font-size:36px}.fan.dark .big{font-size:22px}}
+html.js .r{opacity:0;translate:0 28px;transition:opacity .8s ease,translate .9s cubic-bezier(.2,.8,.2,1),filter .8s,scale .7s cubic-bezier(.34,1.56,.64,1),rotate .9s cubic-bezier(.34,1.56,.64,1);transition-delay:var(--d,0s)}
+html.js .r.blur{filter:blur(10px);translate:0 10px}
+html.js .r.pop{scale:.6;translate:0 0}
+html.js .r.tilt{rotate:4deg;translate:0 20px}
+html.js .r.tilt.in{rotate:-4deg}
+html.js .r.ring{scale:.7;translate:0 0}
+html.js .r.spin{rotate:-150deg;scale:.3;translate:0 0}
+html.js .r.spin.in{rotate:12deg}
+html.js .r.in{opacity:1;translate:0 0;filter:none;scale:1}
+@media (prefers-reduced-motion: reduce){html.js header.nav,.spark svg{animation:none!important}html.js .r.tilt{rotate:-4deg!important}html.js .r.spin{rotate:12deg!important}html.js .r{opacity:1!important;translate:none!important;filter:none!important;scale:1!important;transition:none!important}html.js .scard .bub,html.js .scard .rowx{opacity:1!important;translate:none!important}html.js .scard:not(.on) .book span{height:auto!important}.fan{transition:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+<nav class="nav-in" aria-label="Main" style="max-width:1640px;padding-left:clamp(20px,6vw,104px);padding-right:clamp(20px,6vw,104px)">
+<a class="brand" href="/"><span id="logo" style="display:flex"></span>Afterbuild</a>
+<div class="pills hide-sm">
+<a href="#how">How it works</a><a href="#period">Any period</a><a href="#agents">For agents</a><a href="/review?sample">Sample review</a>
+</div>
+<div style="display:flex;gap:8px;align-items:center">
+<a class="btn light hidden hide-sm" id="navMine" href="/review">My review</a>
+<a class="btn" href="/build">Build my review</a>
+</div>
+</nav>
+</header>
+
+<main>
+<section class="hero frame" id="top">
+<div class="float hide-md" data-p="-0.12" style="left:clamp(20px,7vw,200px);top:clamp(120px,11vw,170px)"><span class="pill-sage r pop" style="rotate:-7deg;--d:.5s">5 shipped <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+<div class="float hide-md" data-p="-0.08" style="right:clamp(20px,6vw,190px);top:clamp(64px,5vw,100px)"><span class="pill-white r pop" style="rotate:6deg;--d:.62s"><i style="background:#4c7a22"></i>ChatGPT <i style="background:#e07b24"></i>Claude <i style="background:#17171a"></i>GitHub</span></div>
+<div class="float hide-md" data-p="0.1" style="left:clamp(10px,3vw,90px);top:clamp(300px,24vw,360px)"><svg class="r pop" style="--d:.75s" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="c1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e7e3"/></linearGradient><linearGradient id="c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f2ef"/><stop offset="1" stop-color="#d9d6d0"/></linearGradient></defs><g style="filter:drop-shadow(0 10px 10px rgba(23,23,26,.18))"><path d="M32 8 54 20 32 32 10 20Z" fill="url(#c1)"/><path d="M10 20 32 32v24L10 44Z" fill="url(#c2)"/><path d="M54 20 32 32v24l22-12Z" fill="#cfccc5"/></g></svg></div>
+<div class="float hide-md" data-p="0.14" style="right:clamp(10px,4vw,110px);top:clamp(290px,23vw,350px)"><svg class="r pop" style="--d:.85s" width="58" height="58" viewBox="0 0 58 58" aria-hidden="true"><defs><radialGradient id="co" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd3a6"/><stop offset=".6" stop-color="#e07b24"/><stop offset="1" stop-color="#a8500f"/></radialGradient></defs><g style="filter:drop-shadow(0 10px 10px rgba(160,80,20,.25))"><circle cx="29" cy="29" r="24" fill="url(#co)"/><path d="M19 30 26 37 40 21" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+
+<span class="spark hide-md" data-p="-0.05" style="left:clamp(60px,15vw,300px);top:clamp(70px,6vw,90px)"><svg width="18" height="18" viewBox="0 0 24 24" style="animation-delay:0s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#e07b24"/></svg></span>
+<span class="spark hide-md" data-p="-0.1" style="right:clamp(80px,17vw,330px);top:clamp(200px,16vw,240px)"><svg width="14" height="14" viewBox="0 0 24 24" style="animation-delay:0.8s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#b3c97c"/></svg></span>
+<span class="spark hide-md" data-p="0.08" style="left:clamp(80px,13vw,260px);top:clamp(420px,32vw,470px)"><svg width="12" height="12" viewBox="0 0 24 24" style="animation-delay:1.6s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#e07b24"/></svg></span>
+<span class="spark hide-md" data-p="0.12" style="right:clamp(40px,9vw,200px);top:clamp(470px,36vw,520px)"><svg width="20" height="20" viewBox="0 0 24 24" style="animation-delay:2.3s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#f6c89c"/></svg></span>
+<div class="herocopy" data-p="0.06" data-max="700">
+<h1 id="headline"><svg class="dash" viewBox="0 0 30 24" aria-hidden="true"><path d="M6 20 2 13M13 16 11 5M21 15 25 6" stroke="#e07b24" stroke-width="2.4" stroke-linecap="round"/></svg><span class="line">See what you</span><br><span class="line">actually built.</span></h1>
+<p class="lede r" style="--d:.45s">Turn your AI chats and GitHub into an honest review of any period: what shipped, what stalled, and why.</p>
+<div class="cta">
+<span class="main r tilt" style="--d:.6s"><svg class="ctadash" viewBox="0 0 26 30" aria-hidden="true"><path d="M20 4 15 12M23 15 14 17M19 26 13 21" stroke="#e07b24" stroke-width="2.4" stroke-linecap="round"/></svg><span class="ringx three r ring" style="--d:.95s"></span><span class="ringx two r ring" style="--d:.85s"></span><span class="ringx r ring" style="--d:.75s"></span><span class="glow"></span><a class="btn" href="/build">Build my review <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#f6c89c"/></svg></a><span class="buddy r spin" style="--d:1.05s"><svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="bt" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#ffc48a"/><stop offset=".55" stop-color="#e07b24"/><stop offset="1" stop-color="#a8500f"/></radialGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bt)"/><path d="M4 9c4-4 20-4 24 0" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M10 22.5 16 9.5 22 22.5M12.6 17.6h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+<a class="btn light r" href="/review?sample" style="min-height:50px;--d:.7s">See the sample review</a>
+</div>
+
+</div>
+<div class="fanwrap r" style="--d:.8s" id="fanwrap">
+<div class="fanbg"></div>
+<div class="bgword" aria-hidden="true">AFTERBUILD</div>
+<div class="stage" id="stage" style="position:relative"></div>
+<p style="margin:0;display:flex;justify-content:center"><span class="note-script"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M20 3c-9 1-14 8-12 18M8 21l-3-5M8 21l5-3" fill="none" stroke="#e07b24" stroke-width="2" stroke-linecap="round"/></svg>Tap a card to bring it forward</span></p>
+<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px">
+<span class="chip">Numbers counted in code, words written by AI</span>
+<span class="chip">Every card links to its sources</span>
+<span class="chip">Sample founder, 2026</span>
+</div>
+</div>
+</section>
+
+<section id="how" class="frame" style="padding-top:140px;padding-bottom:40px">
+<div class="center">
+<h2 class="big r blur" style="position:relative">From scattered chats<br>to one honest review</h2>
+<p class="muted r" style="--d:.1s;margin:0;font-size:17px;line-height:1.6;max-width:520px">You bring the exports. Afterbuild sorts every chat and commit into projects, works out where each one ended up, then writes the review around the numbers.</p>
+<a class="btn r" style="--d:.18s" href="/build">Start with your exports</a>
+</div>
+<div class="steps3" style="max-width:1200px;margin-left:auto;margin-right:auto">
+<article class="scard r" style="--d:0s">
+<span class="num">01</span>
+<h3>Bring your chats</h3>
+<p>Drop in a ChatGPT or Claude export and add your GitHub name. The file is read in your browser, and only short summaries are sent.</p>
+<div class="draw">
+<span class="bub" style="left:0;top:8px;transition-delay:.1s">How should I price InvoicePilot?</span>
+<span class="bub" style="left:34px;top:48px;transition-delay:.25s;background:#eaf2d9">Deploy fails on Netlify</span>
+<span class="bub" style="left:12px;top:88px;transition-delay:.4s;background:#fdeedf">Idea: a menu translator</span>
+</div>
+</article>
+<article class="scard r" style="--d:.12s">
+<span class="num">02</span>
+<h3>Every project gets a status</h3>
+<p>Shipped, active, stalled or dropped, with the stage it reached. Rename or merge any of them on your dashboard.</p>
+<div class="draw">
+<div class="rowx" style="transition-delay:.1s">InvoicePilot <span class="tag shipped">Shipped</span></div>
+<div class="rowx" style="transition-delay:.25s">StockSense <span class="tag stalled">Stalled</span></div>
+<div class="rowx" style="transition-delay:.4s">Meme Coin Launcher <span class="tag dropped">Dropped</span></div>
+</div>
+</article>
+<article class="scard r" style="--d:.24s">
+<span class="num">03</span>
+<h3>Read your review</h3>
+<p>Four chapters: what you built, what you didn't see, what your AI really did, and what's next. Keep it private or share one link.</p>
+<div class="draw"><div class="book"><span style="height:60%;transition-delay:.1s">01</span><span style="height:85%;transition-delay:.2s">02</span><span style="height:72%;transition-delay:.3s">03</span><span style="height:95%;transition-delay:.4s">04</span></div></div>
+</article>
+</div>
+<div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+</section>
+
+<section id="period" class="frame" style="padding-top:110px;padding-bottom:40px">
+<div class="surface grow" style="max-width:1200px;margin:0 auto;padding:clamp(24px,5vw,56px);border-radius:30px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:560px">
+<span class="kicker">Pick any period</span>
+<h2 class="big" style="font-size:clamp(32px,3vw + 10px,50px)">A year, a quarter, or the last 30 days.</h2>
+<p class="muted" style="margin:0;font-size:16px;line-height:1.6">Any span from 7 days to 2 years. The chapters and comparisons follow the period you pick.</p>
+</div>
+<div class="seg" role="group" aria-label="Example period" id="periodSeg" style="flex-wrap:wrap"></div>
+</div>
+<div style="padding:clamp(22px,4vw,40px);border-radius:22px;background:linear-gradient(135deg,var(--peach),var(--lav));display:flex;flex-direction:column;gap:14px">
+<span class="mono faint" style="font-size:12px" id="pRange"></span>
+<p class="serif" style="margin:0;font-size:clamp(26px,3.4vw,46px);line-height:1.12"><span id="pLead"></span> <span style="color:var(--soft)">your theme, chosen from your work.</span></p>
+<p class="muted" style="margin:0;font-size:14px" id="pNote"></p>
+</div>
+</div>
+</section>
+
+<section id="agents" class="frame" style="padding-top:110px;padding-bottom:110px">
+<div class="split" style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 380px;display:flex;flex-direction:column;gap:16px;min-width:0">
+<span class="kicker r">For agents</span>
+<h2 class="big r blur" style="font-size:clamp(32px,3vw + 10px,50px)">Your agents keep their own record.</h2>
+<p class="muted r" style="--d:.1s;margin:0;font-size:16px;line-height:1.6">Claude Code, Cursor and other MCP clients log the tasks they finish with one key. Ask them for your stats, or have them write your review.</p>
+<div class="r" style="--d:.16s;display:flex;flex-wrap:wrap;gap:8px">
+<span class="chip mono" style="font-size:12px;border-radius:10px">log_activity</span>
+<span class="chip mono" style="font-size:12px;border-radius:10px">get_productivity_stats</span>
+<span class="chip mono" style="font-size:12px;border-radius:10px">generate_review</span>
+<span class="chip mono" style="font-size:12px;border-radius:10px">+3 more</span>
+</div>
+</div>
+<div class="r" style="--d:.1s;flex:1 1 480px;min-width:0;border-radius:26px;background:linear-gradient(180deg,#2a2a2f,#17171a 40%,#121214);color:#e9e7e1;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 80px -50px rgba(23,23,26,.8)">
+<div role="tablist" aria-label="Agent" id="agentTabs" style="display:flex;gap:4px;padding:10px;background:rgba(255,255,255,.04)"></div>
+<pre class="code" id="snippet" style="border-radius:0;background:transparent;overflow-x:auto"></pre>
+<div style="padding:0 22px 22px;font-size:13px;color:var(--soft)">Make your key on the dashboard. It starts with ab_live_.</div>
+</div>
+</div>
+</section>
+
+<section class="frame" style="padding-bottom:24px">
+<div class="grow" style="max-width:1200px;margin:0 auto;padding:88px 24px;border-radius:30px;background:radial-gradient(70% 90% at 50% 0%,#fbe3cf 0%,var(--lav) 75%);box-shadow:var(--ring);text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px">
+<h2 class="big r blur">Your review is one export away.</h2>
+<p class="muted r" style="--d:.1s;margin:0;font-size:17px">Start with the sample, or bring your own chats.</p>
+<div class="r" style="--d:.18s;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+<a class="btn big" href="/build">Build my review</a>
+<a class="btn big light" href="/review?sample">Try the sample</a>
+</div>
+</div>
+</section>
+</main>
+<footer class="site" style="max-width:1640px;padding-left:clamp(20px,6vw,104px);padding-right:clamp(20px,6vw,104px)">
+<span>Afterbuild · built on Netlify Functions, Netlify Database and AI Gateway</span>
+<span class="mono" id="host"></span>
+</footer>
+
+<script type="module">
+import { LOGO, session, $, $$ } from "/assets/app.js";
+$("#logo").innerHTML = LOGO;
+$("#host").textContent = location.host;
+if (session.get("own")) $("#navMine").classList.remove("hidden");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let k = 0;
+for (const line of $$("#headline .line")) {
+  line.innerHTML = line.textContent.split(" ").map((w) => `<span class="w r blur" style="--d:${(0.08 + k++ * 0.07).toFixed(2)}s">${w}</span>`).join(" ");
+}
+
+const cards = [
+  { label: "Shipped", dot: "#4c7a22", tint: "linear-gradient(160deg,#eef5df,#dfeccb)", big: "5 shipped", sub: "out of 18 projects started in 2026.", x: -390, r: -14, y: 46 },
+  { label: "Stalled", dot: "#b45f12", tint: "linear-gradient(160deg,#fff1e4,#fbe0c8)", big: "7 at deploy", sub: "of 13 unfinished projects stopped at the deploying stage.", x: -200, r: -7, y: 14 },
+  { label: "Theme", dot: "#e07b24", big: "A year of starting more than you finished.", sub: "Chosen by AI from the numbers.", x: 0, r: 0, y: 0, dark: true },
+  { label: "Goal", dot: "#3d63b0", tint: "linear-gradient(160deg,#f1f4fa,#dfe6f5)", big: "44%", sub: "of activity went to the goal: an AI tool for small businesses.", x: 200, r: 7, y: 14 },
+  { label: "Agents", dot: "#17171a", tint: "linear-gradient(160deg,#f6f4fb,#e7e2f5)", big: "305 tasks", sub: "logged through MCP. 278 completed, 27 failed.", x: 390, r: 14, y: 46 },
+];
+let active = 2;
+const stage = $("#stage");
+cards.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "fan" + (c.dark ? " dark" : "");
+  b.setAttribute("aria-label", `${c.label}: ${c.big} ${c.sub}`);
+  b.innerHTML = `<div class="face" style="background:${c.tint ?? "none"}"><span class="st"><i style="background:${c.dot}"></i></span><div class="big"></div></div><div class="sub"></div>`;
+  b.querySelector(".st").append(c.label);
+  b.querySelector(".big").textContent = c.big;
+  b.querySelector(".sub").textContent = c.sub;
+  b.onclick = () => { active = i; layout(); };
+  stage.appendChild(b);
+});
+let fanned = reduce;
+function layout() {
+  const s = Math.min(1, stage.clientWidth / 1100);
+  [...stage.children].forEach((b, i) => {
+    const c = cards[i], on = i === active;
+    const x = fanned ? c.x * s : 0, r = fanned ? (on ? 0 : c.r) : 0, y = fanned ? (on ? c.y - 30 : c.y) : 40;
+    b.style.transform = `translateX(calc(-50% + ${x.toFixed(0)}px)) translateY(${y}px) rotate(${r}deg) scale(${on && fanned ? 1.06 : 1})`;
+    b.style.zIndex = on ? 10 : 5 - Math.abs(i - 2);
+    b.style.boxShadow = `${c.dark ? "inset 0 1px 0 rgba(255,255,255,.12)" : "var(--ring)"},0 24px 50px -28px rgba(23,23,26,${on ? ".6" : ".35"})`;
+  });
+}
+layout();
+addEventListener("resize", layout);
+
+const io = new IntersectionObserver((es) => {
+  for (const e of es) {
+    e.target.classList.toggle("in", e.isIntersecting);
+    if (e.target.classList.contains("scard")) e.target.classList.toggle("on", e.isIntersecting);
+    if (e.target.id === "fanwrap" && !reduce && e.isIntersecting !== fanned) { fanned = e.isIntersecting; setTimeout(layout, fanned ? 250 : 0); }
+  }
+}, { threshold: 0.15 });
+$$(".r").forEach((el) => io.observe(el));
+
+const floats = $$("[data-p]");
+if (!reduce) addEventListener("scroll", () => {
+  const y = scrollY;
+  for (const f of floats) f.style.translate = `0 ${(Math.min(y, Number(f.dataset.max ?? 1e9)) * Number(f.dataset.p)).toFixed(1)}px`;
+}, { passive: true });
+
+// Swipe row dots on phones.
+const row = $(".steps3"), dots = $$("#dots i");
+row.scrollLeft = 0;
+row.addEventListener("scroll", () => {
+  const mid = row.scrollLeft + row.clientWidth / 2;
+  let best = 0, bd = Infinity;
+  [...row.children].forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  dots.forEach((d, i) => d.classList.toggle("on", i === best));
+}, { passive: true });
+
+const now = new Date(), y = now.getUTCFullYear();
+const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const sd = (d) => `${M[d.getUTCMonth()]} ${d.getUTCDate()}`;
+const back30 = new Date(Date.UTC(y, now.getUTCMonth(), now.getUTCDate() - 29));
+const P = [
+  { name: "Last 30 days", lead: "Your last 30 days were", range: `${sd(back30)} to ${sd(now)} · 30 days`, note: "The period is split into four equal parts to measure your pace." },
+  { name: `Q3 ${y}`, lead: `Your Q3 ${y} was a quarter of`, range: `Jul 1 to Sep 30, ${y} · 92 days`, note: "Any period is split into four equal parts to compare your pace." },
+  { name: String(y), lead: `Your ${y} was a year of`, range: `Jan 1 to Dec 31, ${y}`, note: "A calendar year compares its four quarters, and the last chapter is called Next year." },
+  { name: "Custom", lead: "Your Mar 1 to Jun 30 was a stretch of", range: `Mar 1 to Jun 30, ${y} · 122 days`, note: "Pick any start and end, from 7 days to 2 years." },
+];
+let pi = 2;
+const seg = $("#periodSeg");
+P.forEach((p, i) => { const b = document.createElement("button"); b.textContent = p.name; b.onclick = () => { pi = i; drawPeriod(); }; seg.appendChild(b); });
+function drawPeriod() {
+  [...seg.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === pi)));
+  $("#pLead").textContent = P[pi].lead; $("#pRange").textContent = P[pi].range; $("#pNote").textContent = P[pi].note;
+}
+drawPeriod();
+
+const url = `${location.origin}/mcp`;
+const SN = {
+  "Claude Code": `claude mcp add --transport http afterbuild \\\n  ${url} \\\n  --header "Authorization: Bearer ab_live_..."`,
+  "Cursor": JSON.stringify({ mcpServers: { afterbuild: { url, headers: { Authorization: "Bearer ab_live_..." } } } }, null, 2),
+};
+let ai = "Claude Code";
+const tabs = $("#agentTabs");
+Object.keys(SN).forEach((name) => {
+  const b = document.createElement("button");
+  b.setAttribute("role", "tab"); b.textContent = name;
+  b.style.cssText = "border:0;cursor:pointer;min-height:40px;padding:8px 16px;border-radius:10px;font:inherit;font-size:13px;font-weight:600";
+  b.onclick = () => { ai = name; drawAgent(); };
+  tabs.appendChild(b);
+});
+function drawAgent() {
+  [...tabs.children].forEach((b) => {
+    const on = b.textContent === ai;
+    b.setAttribute("aria-selected", String(on));
+    b.style.background = on ? "rgba(255,255,255,.12)" : "transparent";
+    b.style.color = on ? "#fff" : "#a9a7a0";
+  });
+  $("#snippet").textContent = SN[ai];
+}
+drawAgent();
+</script>
+</body>
+</html>

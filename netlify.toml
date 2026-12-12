@@ -11,5 +11,5 @@
 # Public share pages: the front end renders /y/<slug> from GET /api/share/<slug>.
 [[redirects]]
   from = "/y/*"
-  to = "/index.html"
+  to = "/review.html"
   status = 200

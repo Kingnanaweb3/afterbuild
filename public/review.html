@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your review · Afterbuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Urbanist:wght@300..700&family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e07b24' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 18 12 4l8 14'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E">
+<style>
+.head{max-width:1100px;margin:0 auto;padding:56px 24px 28px;display:flex;flex-direction:column;gap:18px}
+.head h1{margin:0;max-width:920px;font-size:clamp(36px,5.6vw,68px);line-height:1.02;letter-spacing:-.045em;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.stat{padding:20px;border-radius:20px;background:#fff}
+.stat b{display:block;font-family:var(--serif);font-size:38px;font-weight:400;letter-spacing:-.01em}
+.stat span{font-size:13px;color:var(--muted)}
+.tabs{position:sticky;top:68px;z-index:10;background:rgba(246,245,242,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tabs-in{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;border:0;cursor:pointer;min-height:44px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:500;background:transparent}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tab .n{font-family:var(--mono);font-size:11px;opacity:.6;margin-right:4px}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 80px;display:flex;flex-direction:column;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{padding:28px;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;min-height:220px}
+.card.dark{background:var(--ink);color:#fff}
+.card.dim{background:rgba(255,255,255,.55);box-shadow:none}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--faint);text-transform:uppercase}
+.card.dark .top{color:var(--soft)}
+.card h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.025em;font-weight:600}
+.card p.body{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.card.dark p.body{color:#cfcdc6}
+.card .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.showme{border:0;background:var(--well);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
+.card.dark .showme{background:rgba(255,255,255,.1);color:#fff}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--well);font-size:14px}
+.card.dark .row{background:rgba(255,255,255,.07)}
+.row .r{font-family:var(--mono);font-size:12px;color:var(--faint);white-space:nowrap}
+.card.dark .row .r{color:var(--soft)}
+.hbar{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center;font-size:13px}
+.hbar .t{height:10px;border-radius:999px;background:rgba(22,21,15,.07);overflow:hidden}
+.card.dark .hbar .t{background:rgba(255,255,255,.1)}
+.hbar .t i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.split3{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:3px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.bigpct{font-family:var(--serif);font-size:64px;font-weight:400;letter-spacing:-.01em;line-height:1}
+.projects{padding:28px;border-radius:var(--r);background:#fff;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.pitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--well)}
+.recs{display:flex;flex-direction:column;gap:12px}
+.rec{padding:24px 28px;border-radius:var(--r);background:#fff;box-shadow:var(--shadow);display:grid;grid-template-columns:44px 1fr;gap:14px}
+.rec .i{font-family:var(--mono);font-size:13px;color:var(--accent);padding-top:4px}
+.rec h3{margin:0 0 6px;font-size:20px;letter-spacing:-.02em;font-weight:600}
+.rec p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.center{max-width:640px;margin:80px auto;padding:0 24px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+</style>
+</head>
+<body>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="/"><span id="logo"></span>Afterbuild</a>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="navRight"></div>
+</nav>
+</header>
+<div id="app"><div class="center"><p class="muted">Opening the review…</p></div></div>
+
+<script type="module">
+import { LOGO, $, $$, api, session, ensureSample, ownToken, runBuild, STEP_ORDER, STEP_LABELS, errText, html, raw, fmt, day, cap, copy, toast } from "/assets/app.js";
+$("#logo").innerHTML = LOGO;
+
+const params = new URLSearchParams(location.search);
+const shareSlug = location.pathname.startsWith("/y/") ? location.pathname.split("/")[2] : null;
+const mode = shareSlug ? "share" : params.has("sample") ? "sample" : "own";
+let token = null, yb = null, chapterIdx = 0, projFilter = "all";
+const app = $("#app");
+
+const STATUS = { shipped: "Shipped", stalled: "Stalled", dropped: "Dropped", active: "Active" };
+const SRC = { chatgpt: "ChatGPT", claude: "Claude", github: "GitHub", mcp: "Agents" };
+const SRC_COLOR = { chatgpt: "#4c7a22", claude: "#e07b24", github: "#16150f", mcp: "#2f5fb3" };
+const CHAPTER_KICK = { 1: "What you built", 2: "What you didn't see", 3: "What your AI really did", 4: "What's next" };
+
+function nav() {
+  const r = $("#navRight");
+  if (mode === "share") { r.innerHTML = html`<a class="btn" href="/build">Build mine</a>`; return; }
+  const sh = yb?.share?.settings?.enabled;
+  r.innerHTML = html`
+    ${mode === "sample" ? raw('<span class="mono faint hide-sm" style="font-size:12px">Your own copy of the sample founder</span>') : ""}
+    ${yb?.status === "ready" ? raw(html`<button class="btn light" id="shareBtn">${sh ? "Sharing on" : "Share"}</button>`) : ""}
+    <a class="btn light" href="/dashboard${mode === "sample" ? "?sample" : ""}">Dashboard</a>
+    ${mode === "sample" ? raw('<a class="btn" href="/build">Build mine</a>') : ""}`;
+  $("#shareBtn")?.addEventListener("click", openShare);
+}
+
+// ---------- Loading ----------
+async function load() {
+  try {
+    if (mode === "share") {
+      const res = await fetch(`/api/share/${encodeURIComponent(shareSlug)}`);
+      if (!res.ok) { app.innerHTML = html`<div class="center"><h1 style="margin:0;font-size:40px;letter-spacing:-.04em">This review isn't shared</h1><p class="muted">The link may be wrong, or its owner made it private.</p><a class="btn" href="/">Go to Afterbuild</a></div>`; return; }
+      yb = await res.json();
+      document.title = `${yb.opening.headline} · Afterbuild`;
+      nav(); render(); return;
+    }
+    token = mode === "sample" ? await ensureSample() : await ownToken();
+    if (!token) {
+      app.innerHTML = html`<div class="center"><h1 style="margin:0;font-size:44px;letter-spacing:-.04em">You haven't built a review yet</h1><p class="muted" style="font-size:17px">Bring a chat export or your GitHub, or look around the sample founder first.</p><div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center"><a class="btn big" href="/build">Build my review</a><a class="btn big light" href="/review?sample">See the sample</a></div></div>`;
+      nav(); return;
+    }
+    yb = await api("GET", "/yearbook", { token }).catch((e) => { if (e.code === "no_yearbook") return null; throw e; });
+    nav();
+    if (!yb || yb.building || yb.status !== "ready") return buildView();
+    render();
+  } catch (e) {
+    app.innerHTML = html`<div class="center"><p class="err">${errText(e)}</p><a class="btn" href="/">Back home</a></div>`;
+  }
+}
+
+// ---------- Build in place (sample copies and changes made on the dashboard) ----------
+function buildView() {
+  const fresh = !yb || yb.status !== "ready";
+  app.innerHTML = html`<div class="center" style="max-width:560px">
+    <span class="kicker">${mode === "sample" ? "Sample founder" : "Your review"}</span>
+    <h1 style="margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.04em">${fresh ? "Let's build this review" : "Your changes are waiting to be added"}</h1>
+    <p class="muted" style="margin:0;font-size:16px;line-height:1.55">${mode === "sample"
+      ? "The sample founder's data is loaded. AI reads the chats and writes the chapters, which takes about a minute."
+      : fresh ? "Your data is in. AI reads the chats and writes the chapters, which takes about a minute." : "You changed your goal, period or projects. Rebuild to see the review with those changes."}</p>
+    <div style="width:100%;display:flex;flex-direction:column;gap:8px;text-align:left">
+      <div class="bar"><span id="bf" style="width:0%"></span></div>
+      <span class="mono faint" style="font-size:12px" id="bl">Ready</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn big" id="go">${fresh ? "Build it" : "Rebuild now"}</button>
+      ${!fresh ? raw('<button class="btn big light" id="old">Show the last version</button>') : ""}
+    </div>
+    <div id="bm" style="width:100%"></div></div>`;
+  $("#old")?.addEventListener("click", render);
+  $("#go").addEventListener("click", async () => {
+    $("#go").disabled = true; $("#bm").innerHTML = "";
+    try {
+      await runBuild(token, (r) => {
+        $("#bf").style.width = Math.round(r.progress * 100) + "%";
+        const next = STEP_ORDER[STEP_ORDER.length - r.remaining_steps];
+        $("#bl").textContent = r.done ? "Done" : `${STEP_LABELS[next] ?? r.label}…`;
+      });
+      yb = await api("GET", "/yearbook", { token });
+      nav(); render();
+    } catch (e) {
+      $("#bm").innerHTML = html`<p class="err">${errText(e)}</p>`;
+      $("#go").disabled = false; $("#go").textContent = "Try again";
+    }
+  });
+  if (mode === "sample" && fresh) $("#go").click();
+}
+
+// ---------- Review ----------
+function render() {
+  const o = yb.opening, n = o.numbers ?? {};
+  const kick = [mode === "share" ? (yb.founder_name ? `${yb.founder_name}'s review` : "Shared review") : yb.is_sample ? "Sample founder" : (yb.founder_name ?? "Your review"),
+    `${day(yb.period.start)} to ${day(yb.period.end)}`].join(" · ");
+  const chapters = yb.chapters;
+  if (chapterIdx >= chapters.length) chapterIdx = 0;
+  const failed = yb.ai?.failed_steps ?? [];
+  app.innerHTML = html`
+  <header class="head">
+    <span class="kicker">${kick}</span>
+    <h1 class="in">${o.headline}</h1>
+    ${o.summary ? raw(html`<p class="muted in" style="margin:0;max-width:680px;font-size:18px;line-height:1.55;animation-delay:.05s">${o.summary}</p>`) : ""}
+    ${yb.stated_goal ? raw(html`<p class="faint" style="margin:0;font-size:14px">Goal: ${yb.stated_goal}</p>`) : ""}
+    <div class="stats in" style="animation-delay:.1s">
+      <div class="stat"><b>${fmt(n.projects_found)}</b><span>projects found</span></div>
+      <div class="stat"><b>${fmt(n.products_shipped)}</b><span>shipped</span></div>
+      <div class="stat"><b>${fmt(n.ai_tools_and_agents)}</b><span>AI tools and agents</span></div>
+      <div class="stat"><b>${fmt(n.agent_tasks_recorded)}</b><span>agent tasks logged</span></div>
+    </div>
+    ${failed.length && mode !== "share" ? raw(html`<p class="note">AI was not reachable for: ${failed.map((f) => f.label).join(", ")}. Those cards show numbers only. Rebuild from the dashboard to fill them in.</p>`) : ""}
+  </header>
+  <div class="tabs"><div class="tabs-in" role="tablist" aria-label="Chapters">
+    ${chapters.map((c, i) => raw(html`<button class="tab" role="tab" id="tab${i}" aria-selected="${i === chapterIdx}" aria-controls="panel" data-i="${i}"><span class="n">0${c.chapter}</span>${c.title}</button>`))}
+  </div></div>
+  <main id="panel" role="tabpanel"></main>
+  <footer class="site"><span>${yb.closing}</span><span class="mono">Numbers counted in code · words written by AI through ${yb.ai?.gateway ?? "Netlify AI Gateway"}</span></footer>`;
+  $$(".tab").forEach((b) => b.addEventListener("click", () => { chapterIdx = +b.dataset.i; drawChapter(true); }));
+  drawChapter(false);
+}
+
+function drawChapter(scroll) {
+  const ch = yb.chapters[chapterIdx];
+  $$(".tab").forEach((b, i) => b.setAttribute("aria-selected", String(i === chapterIdx)));
+  const isLast = chapterIdx === yb.chapters.length - 1;
+  const cards = ch.cards.filter((c) => c.card_key !== "next_year");
+  const recs = ch.chapter === 4 ? (yb.recommendations ?? []) : [];
+  const ssd = ch.cards.find((c) => c.card_key === "shipped_stalled_dropped");
+  $("#panel").innerHTML = html`
+    <p class="muted in" style="margin:8px 0;font-size:16px">${ch.intro}</p>
+    ${cards.length ? raw(html`<div class="cards">${cards.map((c, i) => raw(card(c, i)))}</div>`) : ""}
+    ${ssd ? raw(projectsSection(ssd)) : ""}
+    ${recs.length ? raw(html`<div class="recs">${recs.map((r, i) => raw(html`<article class="rec in" style="animation-delay:${i * 0.05}s"><span class="i">0${i + 1}</span><div><h3>${r.title}</h3><p>${r.body}</p></div></article>`))}</div>`) : ""}
+    ${ch.chapter === 4 && !recs.length ? raw('<p class="note">No recommendations yet. They are written once there is enough data.</p>') : ""}
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap">
+      <span class="note">${yb.is_sample ? "Sample data. " : ""}Numbers are counted in code from chats, repos and agent logs.${yb.as_of ? ` As of ${day(yb.as_of)}.` : ""}</span>
+      <button class="btn big" id="nextBtn">${isLast ? "Back to the start" : `Next: ${yb.chapters[chapterIdx + 1].title}`}</button>
+    </div>`;
+  $("#nextBtn").addEventListener("click", () => { chapterIdx = isLast ? 0 : chapterIdx + 1; drawChapter(true); });
+  $$(".showme").forEach((b) => b.addEventListener("click", () => showMe(b.dataset.id, b.dataset.title)));
+  $$(".pf").forEach((b) => b.addEventListener("click", () => { projFilter = b.dataset.f; drawChapter(false); }));
+  if (scroll) $(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function card(c, i) {
+  const dark = c.card_key === "stall_pattern" && c.enough_data;
+  const cls = ["card", "hov", "in", dark ? "dark" : "", !c.enough_data ? "dim" : ""].join(" ");
+  const extra = c.enough_data ? detail(c) : "";
+  const showme = mode !== "share" && c.evidence_count > 0;
+  return html`<article class="${cls}" style="animation-delay:${i * 0.05}s">
+    <div class="top"><span>${CHAPTER_KICK[yb.chapters[chapterIdx].chapter]}</span><span>${c.is_private ? "Private" : ""}${c.numbers?.best_effort ? " · best guess" : ""}</span></div>
+    <h2>${c.title}</h2>
+    ${c.body ? raw(html`<p class="body">${c.body}</p>`) : ""}
+    ${raw(extra)}
+    ${showme ? raw(html`<div class="foot"><span></span><button class="showme" data-id="${c.id}" data-title="${c.title}">Show me the ${c.evidence_count} sources</button></div>`) : ""}
+  </article>`;
+}
+
+function hbars(rows, max) {
+  const m = max ?? Math.max(1, ...rows.map((r) => r.v ?? 0));
+  return html`<div class="rows">${rows.map((r) => raw(html`<div class="hbar"><span>${r.k}</span><span class="t"><i style="width:${Math.round(((r.v ?? 0) / m) * 100)}%"></i></span><span class="mono" style="font-size:12px;text-align:right">${r.label ?? fmt(r.v)}</span></div>`))}</div>`;
+}
+const rows = (items) => html`<div class="rows">${items.map(([l, r]) => raw(html`<div class="row"><span>${l}</span><span class="r">${r}</span></div>`))}</div>`;
+
+/** Extra visual for each kind of card. Everything here comes from the numbers the server counted. */
+function detail(c) {
+  const n = c.numbers ?? {}, it = c.items ?? [];
+  switch (c.card_key) {
+    case "timeline": {
+      const by = n.by_source ?? {}; const total = Object.values(by).reduce((a, b) => a + b, 0) || 1;
+      const keys = Object.keys(by).filter((k) => by[k] > 0);
+      return html`<div class="split3">${keys.map((k) => raw(`<span style="flex:${by[k] / total};background:${SRC_COLOR[k] ?? "#999"}"></span>`))}</div>
+        <div class="legend">${keys.map((k) => raw(html`<span><i style="background:${SRC_COLOR[k] ?? "#999"}"></i>${SRC[k] ?? k} ${fmt(by[k])}</span>`))}</div>`;
+    }
+    case "shipped_stalled_dropped": {
+      const t = n.total || 1;
+      return html`<div class="split3">${["shipped", "active", "stalled", "dropped"].filter((k) => n[k]).map((k) => raw(`<span style="flex:${n[k] / t};background:var(--${k})"></span>`))}</div>
+        <div class="legend">${["shipped", "active", "stalled", "dropped"].filter((k) => n[k]).map((k) => raw(html`<span><i style="background:var(--${k})"></i>${STATUS[k]} ${n[k]}</span>`))}</div>`;
+    }
+    case "decision_log":
+      return rows(it.slice(0, 4).map((d) => [d.text, day(d.date)]));
+    case "biggest_discovery":
+      return hbars([{ k: "Planned", v: n.planned }, { k: "Shipped", v: n.shipped }]);
+    case "stall_pattern":
+      return hbars(Object.entries(n.last_stage_counts ?? {}).map(([k, v]) => ({ k: cap(k), v })));
+    case "goal_vs_reality":
+      return html`<div class="bigpct">${n.on_goal_pct ?? 0}%</div>${it.length ? raw(html`<span class="note">Most time off the goal</span>${raw(rows(it.slice(0, 3).map((p) => [p.name, `${fmt(p.events)} moments`])))}`) : ""}`;
+    case "repeated_blockers":
+      return rows(it.slice(0, 4).map((b) => [`${cap(b.tag)}: ${b.projects.slice(0, 3).join(", ")}${b.projects.length > 3 ? "…" : ""}`, `${b.project_count} projects`]));
+    case "your_pace": {
+      const parts = (n.by_part ?? []).filter((p) => p.median_days_to_ship !== null);
+      return hbars(parts.map((p) => ({ k: p.part, v: p.median_days_to_ship, label: `${p.median_days_to_ship} days` })));
+    }
+    case "ai_workforce":
+      return rows(it.slice(0, 5).map((t) => [`${t.display_name}${t.main_job ? ` · ${t.main_job}` : ""}`, t.linked_to_shipped_pct !== null ? `${t.linked_to_shipped_pct}% to shipped` : `${fmt(t.events)} uses`]));
+    case "agent_record":
+      return rows(it.slice(0, 4).map((a) => [a.agent, `${a.completed} done · ${a.failed} failed`]));
+    case "overlap":
+      return rows(it.slice(0, 4).map((o) => [cap(o.role), o.tools.map((t) => t.display_name).join(", ")]));
+    case "buried_ideas":
+      return html`<div class="rows">${it.slice(0, 5).map((i) => raw(html`<div class="row" style="flex-direction:column;align-items:flex-start;gap:2px"><b style="font-weight:500">${i.title}</b><span class="faint" style="font-size:13px">${i.why_it_matters}</span></div>`))}</div>`;
+    case "ai_followthrough": {
+      const used = it.find((x) => x.kind === "used")?.entries ?? [], dropped = it.find((x) => x.kind === "dropped")?.entries ?? [];
+      return rows([...used.slice(0, 2).map((u) => [u.advice, "used"]), ...dropped.slice(0, 2).map((d) => [d.advice, "dropped"])]);
+    }
+    case "skills": {
+      const b = it.find((x) => x.column === "skills_you_built")?.entries ?? [], a = it.find((x) => x.column === "work_your_ai_did")?.entries ?? [];
+      return html`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+        <div><span class="note">You built</span><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6">${b.slice(0, 4).map((s) => raw(html`<li>${s.skill}</li>`))}</ul></div>
+        <div><span class="note">Your AI did</span><ul style="margin:6px 0 0;padding-left:18px;line-height:1.6">${a.slice(0, 4).map((s) => raw(html`<li>${s.work}</li>`))}</ul></div></div>`;
+    }
+    default: return "";
+  }
+}
+
+function projectsSection(c) {
+  const all = (c.items ?? []).flatMap((g) => g.projects ?? []);
+  if (!all.length) return "";
+  const counts = { all: all.length };
+  for (const p of all) counts[p.status] = (counts[p.status] ?? 0) + 1;
+  const shown = projFilter === "all" ? all : all.filter((p) => p.status === projFilter);
+  const filters = ["all", "shipped", "active", "stalled", "dropped"].filter((k) => counts[k]);
+  return html`<section class="projects rv">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:22px;letter-spacing:-.02em;font-weight:600">Every project, and where it ended up</h2>
+      <div class="seg" role="group" aria-label="Filter projects">${filters.map((k) => raw(html`<button class="pf" data-f="${k}" aria-pressed="${projFilter === k}">${k === "all" ? "All" : STATUS[k]} ${counts[k]}</button>`))}</div>
+    </div>
+    <div class="pgrid">${shown.map((p) => raw(html`<div class="pitem"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:500">${p.name}</span><span class="faint" style="font-size:12px">${p.stage_reached ? `Reached ${p.stage_reached}` : ""}${p.first_shipped_at ? ` · shipped ${day(p.first_shipped_at)}` : ""}</span></span><span class="tag ${p.status}">${STATUS[p.status] ?? p.status}</span></div>`))}</div>
+  </section>`;
+}
+
+// ---------- Show me drawer ----------
+async function showMe(id, title) {
+  const bg = document.createElement("div"); bg.className = "drawer-bg";
+  const d = document.createElement("aside"); d.className = "drawer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Sources");
+  d.innerHTML = html`<header><div><span class="kicker">Sources</span><h2 style="margin:4px 0 0;font-size:20px;letter-spacing:-.02em">${title}</h2></div><button class="btn light small" id="dclose">Close</button></header><div class="list"><p class="muted">Loading…</p></div>`;
+  document.body.append(bg, d);
+  const close = () => { bg.remove(); d.remove(); document.removeEventListener("keydown", esc); };
+  const esc = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc); bg.onclick = close; $("#dclose", d).onclick = close; $("#dclose", d).focus();
+  try {
+    const r = await api("GET", `/events?insight=${encodeURIComponent(id)}`, { token });
+    $(".list", d).innerHTML = r.events.map((e) => html`<div class="ev">
+      <div class="meta"><span>${day(e.occurred_at)}</span><span>${e.source_link?.label ?? SRC[e.source] ?? e.source}</span>${e.project ? raw(html`<span>${e.project}</span>`) : ""}${e.outcome ? raw(html`<span>${e.outcome}</span>`) : ""}</div>
+      <b style="font-weight:500">${e.title}</b>${e.summary ? raw(html`<span class="muted">${e.summary}</span>`) : ""}
+      ${e.source_link?.url && /^https:\/\//.test(e.source_link.url) ? raw(html`<a href="${e.source_link.url}" target="_blank" rel="noopener noreferrer" style="font-size:13px">Open source</a>`) : ""}
+    </div>`).join("") || '<p class="muted">No sources found.</p>';
+  } catch (e) { $(".list", d).innerHTML = html`<p class="err">${errText(e)}</p>`; }
+}
+
+// ---------- Sharing ----------
+async function openShare() {
+  const s = yb.share?.settings ?? {};
+  const bg = document.createElement("div"); bg.className = "drawer-bg";
+  const d = document.createElement("aside"); d.className = "drawer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Share");
+  document.body.append(bg, d);
+  const close = () => { bg.remove(); d.remove(); };
+  bg.onclick = close;
+  const draw = () => {
+    const on = yb.share?.settings?.enabled;
+    const url = yb.share?.path ? location.origin + yb.share.path : null;
+    d.innerHTML = html`<header><div><span class="kicker">Share</span><h2 style="margin:4px 0 0;font-size:20px;letter-spacing:-.02em">${on ? "Anyone with the link can see it" : "Your review is private"}</h2></div><button class="btn light small" id="sclose">Close</button></header>
+      <div class="list">
+        <p class="muted" style="margin:0;font-size:14px;line-height:1.55">The shared page shows the opening and chapter 1. Private cards, your goal and the sources behind each card stay hidden.</p>
+        ${on && url ? raw(html`<div class="well" style="padding:14px;display:flex;gap:8px;align-items:center;justify-content:space-between"><span class="mono" style="font-size:12px;word-break:break-all">${url}</span><button class="btn small" id="scopy">Copy</button></div><a href="${yb.share.path}" target="_blank" rel="noopener">Open the shared page</a>`) : ""}
+        <button class="btn ${on ? "danger" : ""}" id="stoggle">${on ? "Make it private" : "Turn on sharing"}</button>
+      </div>`;
+    $("#sclose", d).onclick = close;
+    $("#scopy", d)?.addEventListener("click", () => copy(url));
+    $("#stoggle", d).onclick = async () => {
+      try {
+        const r = await api("PATCH", "/share", { token, body: { enabled: !on, show_private: false, highlights: s.highlights ?? [] } });
+        yb.share = { slug: r.share_slug, settings: r.share_settings, path: r.path };
+        toast(r.share_settings.enabled ? "Sharing is on" : "Your review is private"); nav(); draw();
+      } catch (e) { toast(errText(e)); }
+    };
+  };
+  draw();
+}
+
+load();
+</script>
+</body>
+</html>

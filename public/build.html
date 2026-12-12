@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build your review · Afterbuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Urbanist:wght@300..700&family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e07b24' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 18 12 4l8 14'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E">
+<style>
+.grid{max-width:1200px;margin:0 auto;padding:40px 24px 80px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.aside{position:static!important}}
+.sec{padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:18px}
+.sec h2{margin:0;font-size:22px;letter-spacing:-.02em;font-weight:600}
+.num{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.src{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:var(--well)}
+.src .t{display:flex;flex-direction:column;gap:3px}
+.src .t b{font-weight:500;font-size:15px}
+.src .t span{font-size:13px;color:var(--muted)}
+.aside{position:sticky;top:90px;padding:28px;border-radius:var(--r);background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:16px;box-shadow:0 40px 80px -50px rgba(22,21,15,.7)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps li{display:flex;gap:12px;align-items:center;padding:7px 4px;font-size:14px;color:#8f8d86;transition:color .3s}
+.steps li .dot{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;box-shadow:inset 0 0 0 1.5px #4a4943}
+.steps li.done{color:#cfcdc6}.steps li.done .dot{background:#4c7a22;box-shadow:none;color:#fff}
+.steps li.now{color:#fff}.steps li.now .dot{box-shadow:inset 0 0 0 2px var(--accent);animation:pulse 1s ease-in-out infinite}
+.steps li.fail .dot{background:#a14f00;box-shadow:none;color:#fff}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 5px var(--accent)}}
+.aside .bar{background:rgba(255,255,255,.12)}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+</head>
+<body>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="/"><span id="logo"></span>Afterbuild</a>
+<div style="display:flex;gap:8px;align-items:center">
+<a class="btn ghost" href="/review?sample">See the sample</a>
+<a class="btn light hidden" id="navDash" href="/dashboard">Dashboard</a>
+</div>
+</nav>
+</header>
+
+<div class="wrap" style="padding-top:48px;display:flex;flex-direction:column;gap:12px">
+<span class="kicker">Build your review</span>
+<h1 style="margin:0;font-size:clamp(36px,5vw,60px);line-height:1.02;letter-spacing:-.045em;font-weight:600;max-width:800px">Bring your work. We'll find the story in it.</h1>
+<p class="muted" style="margin:0;font-size:17px;line-height:1.55;max-width:640px">Your chat exports are read here in your browser. Only each chat's title, dates and a short excerpt are sent, and the excerpt is deleted once it has been sorted.</p>
+</div>
+
+<div class="grid">
+<div style="display:flex;flex-direction:column;gap:20px">
+
+<section class="panel sec in" aria-labelledby="s1">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 id="s1">Your goal and period</h2><span class="num">01</span></div>
+<div class="field">
+<label for="goal">What were you trying to do? <span class="faint" style="font-weight:400">(optional)</span></label>
+<input class="input" id="goal" maxlength="300" placeholder="For example: build a profitable AI tool for small businesses">
+<span class="note">Your review compares where your time went with this goal. Only you see it unless you choose to share it.</span>
+</div>
+<div class="field">
+<span style="font-size:14px;font-weight:500" id="periodLabel">Which period do you want to look back on?</span>
+<div class="seg" role="group" aria-labelledby="periodLabel" id="presets"></div>
+<div id="customBox" class="hidden" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<div class="field" style="flex:1 1 160px"><label for="cStart">From</label><input class="input" type="date" id="cStart"></div>
+<div class="field" style="flex:1 1 160px"><label for="cEnd">To</label><input class="input" type="date" id="cEnd"></div>
+</div>
+<span class="note" id="periodNote">Any span from 7 days to 2 years.</span>
+</div>
+</section>
+
+<section class="panel sec in" aria-labelledby="s2" style="animation-delay:.06s">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 id="s2">Bring your work</h2><span class="num">02</span></div>
+<p class="muted" style="margin:0;font-size:14px;line-height:1.55">Add at least one. You can upload the whole export zip or just its conversations.json. In ChatGPT it's under Settings, Data controls, Export. In Claude it's under Settings, Privacy, Export data.</p>
+<div class="src">
+<div class="t"><b>ChatGPT export</b><span id="st-chatgpt">Not added yet</span></div>
+<label class="btn light small filebtn">Choose file<input type="file" accept=".zip,.json,application/json,application/zip" data-source="chatgpt"></label>
+</div>
+<div class="src">
+<div class="t"><b>Claude export</b><span id="st-claude">Not added yet</span></div>
+<label class="btn light small filebtn">Choose file<input type="file" accept=".zip,.json,application/json,application/zip" data-source="claude"></label>
+</div>
+<form class="src" id="ghForm" style="flex-wrap:wrap">
+<div class="t" style="flex:1 1 200px"><b>GitHub</b><span id="st-github">Public repos, commits and releases in your period</span></div>
+<div style="display:flex;gap:8px;flex:1 1 280px;flex-wrap:wrap">
+<label class="sr" for="ghUser">GitHub username</label>
+<input class="input" id="ghUser" placeholder="username" autocomplete="off" style="flex:1 1 140px;min-height:40px;background:#fff">
+<button class="btn small" type="submit">Add</button>
+</div>
+<details style="flex:1 1 100%;font-size:13px;color:var(--muted)">
+<summary style="cursor:pointer">Include private repos</summary>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+<label for="ghToken">A GitHub token with read access. It's used for this one import and never stored.</label>
+<input class="input" id="ghToken" type="password" autocomplete="off" style="background:#fff;min-height:40px">
+</div>
+</details>
+</form>
+<div class="src">
+<div class="t"><b>Coding agents</b><span>Claude Code, Cursor and other MCP clients can log their tasks from today. Set it up on your dashboard after the build.</span></div>
+</div>
+<div id="importMsg" aria-live="polite"></div>
+</section>
+
+<section class="panel sec in" aria-labelledby="s3" style="animation-delay:.12s">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><h2 id="s3">Build it</h2><span class="num">03</span></div>
+<p class="muted" style="margin:0;font-size:14px;line-height:1.55">Code counts your projects and numbers. AI through Netlify AI Gateway reads each chat to sort it, then writes the words around those numbers. It takes about a minute.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<button class="btn big" id="buildBtn" disabled>Build my review</button>
+<span class="note" id="buildHint">Add a chat export or GitHub first.</span>
+</div>
+<div id="buildMsg" aria-live="polite"></div>
+</section>
+</div>
+
+<aside class="aside" aria-label="Build progress">
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="mono" style="font-size:12px;color:var(--soft);letter-spacing:.06em">WHAT HAPPENS</span><span class="mono" style="font-size:12px;color:var(--soft)" id="pct">0%</span></div>
+<div class="bar" aria-hidden="true"><span id="barFill" style="width:0%"></span></div>
+<ol class="steps" id="steps"></ol>
+<a class="btn light hidden" id="openReview" href="/review">Open my review</a>
+</aside>
+</div>
+
+<script type="module">
+import { LOGO, $, $$, api, session, ownToken, runBuild, STEP_ORDER, STEP_LABELS, errText, html, fmt } from "/assets/app.js";
+import { parseExportFile, ParseError } from "/assets/parse.js";
+
+$("#logo").innerHTML = LOGO;
+
+const PRESETS = [
+  ["this_year", "This year"], ["last_year", "Last year"], ["this_quarter", "This quarter"], ["last_quarter", "Last quarter"],
+  ["last_90_days", "Last 90 days"], ["last_30_days", "Last 30 days"], ["custom", "Custom"],
+];
+let token = null;
+let founderPeriod = null; // { preset, start, end, label }
+let chosen = { preset: "this_year" };
+let hasData = false;
+
+// Steps list
+$("#steps").innerHTML = STEP_ORDER.map((s, i) => html`<li data-step="${s}"><span class="dot">${i + 1}</span>${STEP_LABELS[s]}</li>`).join("");
+
+// Period buttons
+const presets = $("#presets");
+for (const [k, name] of PRESETS) {
+  const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = name;
+  b.onclick = () => choose(k); presets.appendChild(b);
+}
+function choose(k) {
+  chosen = k === "custom" ? { preset: "custom", start: $("#cStart").value, end: $("#cEnd").value } : { preset: k };
+  $$("#presets button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+  $("#customBox").classList.toggle("hidden", k !== "custom");
+  $("#customBox").style.display = k === "custom" ? "flex" : "";
+  if (token) savePeriod();
+}
+$("#cStart").onchange = $("#cEnd").onchange = () => { chosen = { preset: "custom", start: $("#cStart").value, end: $("#cEnd").value }; if (token) savePeriod(); };
+
+function periodBody() {
+  return chosen.preset === "custom" ? { start: chosen.start, end: chosen.end } : { preset: chosen.preset };
+}
+function showPeriod(p, extra = "") {
+  founderPeriod = p;
+  $("#periodNote").textContent = `Looking back on ${p.label}: ${p.start} to ${p.end}, ${p.days} days.${extra ? " " + extra : ""}`;
+}
+async function savePeriod() {
+  if (chosen.preset === "custom" && (!chosen.start || !chosen.end)) return;
+  try {
+    const r = await api("PUT", "/period", { token, body: periodBody() });
+    showPeriod(r.period, r.note ?? "");
+  } catch (e) { $("#periodNote").textContent = errText(e); }
+}
+
+/** Makes your founder record the first time you add something. */
+async function ensureFounder() {
+  if (token) return token;
+  if (chosen.preset === "custom" && (!chosen.start || !chosen.end)) throw new Error("Pick both dates for your custom period first.");
+  const goal = $("#goal").value.trim();
+  const r = await api("POST", "/founders", { body: { stated_goal: goal.length >= 3 ? goal : null, period: periodBody() } });
+  token = r.session_token; session.set("own", token);
+  showPeriod(r.period);
+  $("#navDash").classList.remove("hidden");
+  return token;
+}
+
+let goalTimer;
+$("#goal").addEventListener("input", () => {
+  if (!token) return;
+  clearTimeout(goalTimer);
+  goalTimer = setTimeout(async () => {
+    const g = $("#goal").value.trim();
+    if (g.length && g.length < 3) return;
+    try { await api("PATCH", "/me", { token, body: { stated_goal: g || null } }); } catch {}
+  }, 700);
+});
+
+function setReady() {
+  $("#buildBtn").disabled = !hasData;
+  $("#buildHint").textContent = hasData ? "Ready when you are." : "Add a chat export or GitHub first.";
+}
+function msg(el, kind, text) { $(el).innerHTML = text ? html`<div class="${kind}">${text}</div>` : ""; }
+
+// Chat exports
+let fflate;
+async function unzip() {
+  fflate ??= await import("/vendor/fflate.js");
+  return fflate.unzipSync;
+}
+for (const input of $$('input[type="file"]')) {
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0]; if (!file) return;
+    const source = input.dataset.source;
+    const st = $("#st-" + source);
+    msg("#importMsg", "", "");
+    try {
+      st.textContent = "Reading the file on your device…";
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+      const all = await parseExportFile(source, bytes, isZip ? await unzip() : undefined);
+      await ensureFounder();
+      const start = Date.parse(founderPeriod.start + "T00:00:00Z"), end = Date.parse(founderPeriod.end + "T00:00:00Z") + 86400000;
+      const inPeriod = all.filter((c) => { const t = Date.parse(c.created_at); return t >= start && t < end; });
+      if (!inPeriod.length) {
+        st.textContent = `${fmt(all.length)} chats in the file, none inside ${founderPeriod.label}.`;
+        msg("#importMsg", "err", `None of these chats fall inside ${founderPeriod.label}. Pick a period that covers them, then add the file again.`);
+        return;
+      }
+      let imported = 0, dup = 0;
+      for (let i = 0; i < inPeriod.length; i += 300) {
+        st.textContent = `Sending ${fmt(Math.min(i + 300, inPeriod.length))} of ${fmt(inPeriod.length)} chat summaries…`;
+        const r = await api("POST", "/import/conversations", { token, body: { source, conversations: inPeriod.slice(i, i + 300), label: file.name.slice(0, 80) } });
+        imported += r.imported; dup += r.skipped_duplicates;
+      }
+      st.textContent = `${fmt(imported)} chats added${dup ? `, ${fmt(dup)} already there` : ""}. ${fmt(all.length - inPeriod.length)} were outside your period.`;
+      hasData = true; setReady();
+    } catch (e) {
+      st.textContent = "Not added";
+      msg("#importMsg", "err", e instanceof ParseError ? e.message : errText(e));
+    } finally { input.value = ""; }
+  });
+}
+
+// GitHub
+$("#ghForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const username = $("#ghUser").value.trim().replace(/^@/, "");
+  if (!username) return;
+  const st = $("#st-github");
+  msg("#importMsg", "", "");
+  try {
+    await ensureFounder();
+    st.textContent = `Reading @${username}'s repos…`;
+    const tok = $("#ghToken").value.trim();
+    const r = await api("POST", "/import/github", { token, body: { username, ...(tok ? { token: tok } : {}) } });
+    $("#ghToken").value = "";
+    st.textContent = `@${username}: ${fmt(r.repos_scanned)} repos with work in your period, ${fmt(r.events_imported)} commits and releases added.`;
+    if (r.events_imported > 0) { hasData = true; setReady(); }
+  } catch (e) { st.textContent = "Not added"; msg("#importMsg", "err", errText(e)); }
+});
+
+// Build
+function mark(stepName, cls) {
+  const li = $(`#steps li[data-step="${stepName}"]`); if (!li) return;
+  li.className = cls;
+  if (cls === "done") li.querySelector(".dot").textContent = "✓";
+}
+function progress(p) { $("#barFill").style.width = Math.round(p * 100) + "%"; $("#pct").textContent = Math.round(p * 100) + "%"; }
+
+$("#buildBtn").addEventListener("click", async () => {
+  const btn = $("#buildBtn");
+  btn.disabled = true; btn.textContent = "Building…"; msg("#buildMsg", "", "");
+  $$("#steps li").forEach((li, i) => { li.className = ""; li.querySelector(".dot").textContent = String(i + 1); });
+  const failed = [];
+  try {
+    const status = await api("GET", "/build/status", { token });
+    const left = status.remaining_steps;
+    STEP_ORDER.slice(0, STEP_ORDER.length - left).forEach((s) => mark(s, "done"));
+    mark(STEP_ORDER[STEP_ORDER.length - left], "now");
+    await runBuild(token, (r) => {
+      if (r.step) {
+        const idx = STEP_ORDER.indexOf(r.step);
+        const finished = r.remaining_steps < STEP_ORDER.length - idx; // classify may run several times
+        if (finished) {
+          mark(r.step, r.ai_error ? "fail" : "done");
+          if (r.ai_error) failed.push(r.label);
+          const next = STEP_ORDER[idx + 1]; if (next) mark(next, "now");
+        }
+      }
+      progress(r.progress);
+    });
+    progress(1);
+    $("#openReview").classList.remove("hidden");
+    btn.textContent = "Rebuild";
+    msg("#buildMsg", "ok", failed.length
+      ? `Your review is ready. These parts were skipped because AI was not reachable: ${failed.join(", ")}. You can rebuild later.`
+      : "Your review is ready.");
+    setTimeout(() => { location.href = "/review"; }, failed.length ? 4000 : 900);
+  } catch (e) {
+    $$("#steps li.now").forEach((li) => li.className = "fail");
+    msg("#buildMsg", "err", errText(e) + " Press the button to carry on from where it stopped.");
+    btn.textContent = "Try again";
+  } finally { btn.disabled = false; }
+});
+
+// Returning visitor: load what's already there.
+(async () => {
+  token = await ownToken().catch(() => null);
+  if (!token) { choose("this_year"); return; }
+  $("#navDash").classList.remove("hidden");
+  const me = await api("GET", "/me", { token });
+  $("#goal").value = me.founder?.stated_goal ?? "";
+  const p = me.period;
+  chosen = p.preset === "custom" ? { preset: "custom", start: p.start, end: p.end } : { preset: p.preset };
+  $$("#presets button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === p.preset)));
+  if (p.preset === "custom") { $("#cStart").value = p.start; $("#cEnd").value = p.end; $("#customBox").classList.remove("hidden"); $("#customBox").style.display = "flex"; }
+  showPeriod(p);
+  for (const s of me.sources ?? []) {
+    const el = $("#st-" + s.kind); if (!el) continue;
+    el.textContent = `Added before: ${s.label} (${fmt(s.item_count)} items). You can add more.`;
+  }
+  hasData = (me.counts?.events ?? 0) > 0;
+  setReady();
+  if (hasData) { $("#buildBtn").textContent = "Build my review"; }
+})();
+</script>
+</body>
+</html>
