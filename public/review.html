@@ -87,7 +87,7 @@ function nav() {
   if (mode === "share") { r.innerHTML = html`<a class="btn" href="/build">Build mine</a>`; return; }
   const sh = yb?.share?.settings?.enabled;
   r.innerHTML = html`
-    ${mode === "sample" ? raw('<span class="mono faint" style="font-size:12px">Your own copy of the sample founder</span>') : ""}
+    ${mode === "sample" ? raw('<span class="mono faint hide-sm" style="font-size:12px">Your own copy of the sample founder</span>') : ""}
     ${yb?.status === "ready" ? raw(html`<button class="btn light" id="shareBtn">${sh ? "Sharing on" : "Share"}</button>`) : ""}
     <a class="btn light" href="/dashboard${mode === "sample" ? "?sample" : ""}">Dashboard</a>
     ${mode === "sample" ? raw('<a class="btn" href="/build">Build mine</a>') : ""}`;

@@ -115,5 +115,5 @@ footer.site{max-width:1200px;margin:0 auto;padding:28px 24px 40px;display:flex;j
   .split{flex-direction:column}
   .sticky{position:static!important}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  .pills.hide-sm{display:none}
+  .pills.hide-sm,.hide-sm{display:none!important}
 }

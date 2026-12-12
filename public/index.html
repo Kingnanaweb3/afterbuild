@@ -42,6 +42,8 @@
 .fan.dark .face{background:transparent!important;color:#fff}
 .fan.dark .big{font-size:27px;line-height:1.15}
 .fan.dark .sub{color:#c9c8cc}
+#stage{height:440px}
+@media (max-width:640px){#stage{height:330px}}
 .note-script{font-family:var(--script);font-size:22px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .center{text-align:center;max-width:720px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:18px}
 h2.big{margin:0;font-size:clamp(36px,3.6vw + 10px,60px);line-height:1.04}
@@ -102,7 +104,7 @@ html.js .r.in{opacity:1;translate:0 0;filter:none;scale:1}
 <div class="fanwrap r" style="--d:.8s" id="fanwrap">
 <div class="fanbg"></div>
 <div class="bgword" aria-hidden="true">AFTERBUILD</div>
-<div class="stage" id="stage" style="position:relative;height:440px"></div>
+<div class="stage" id="stage" style="position:relative"></div>
 <p style="margin:0;display:flex;justify-content:center"><span class="note-script"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M20 3c-9 1-14 8-12 18M8 21l-3-5M8 21l5-3" fill="none" stroke="#e07b24" stroke-width="2" stroke-linecap="round"/></svg>Tap a card to bring it forward</span></p>
 <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px">
 <span class="chip">Numbers counted in code, words written by AI</span>
