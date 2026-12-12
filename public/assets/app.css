@@ -34,7 +34,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* Nav */
 .nav{position:sticky;top:0;z-index:50;background:rgba(251,250,248,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .nav-in{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--script);font-weight:600;font-size:26px;letter-spacing:0}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:var(--serif);font-weight:600;font-size:25px;letter-spacing:-.03em}
 .pills{display:flex;gap:2px;padding:4px;border-radius:999px;background:linear-gradient(180deg,#f4f3f1,#ecebe8);box-shadow:var(--ring);flex-wrap:wrap}
 .pills a,.pills button{padding:8px 14px;border-radius:999px;font-size:14px;text-decoration:none;border:0;background:transparent;cursor:pointer}
 .pills a:hover,.pills button:hover{background:rgba(22,21,15,.06)}
