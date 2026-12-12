@@ -1,24 +1,98 @@
 # Afterbuild
 
-Your year as a founder (or any stretch you pick), rebuilt from what you actually did: your AI chats, your GitHub, and the tasks your AI agents logged.
-Built for Netlify Unwrapped (track 2, year in review).
+**See what you actually built.** Afterbuild turns your AI chats, your GitHub and your AI agents' logs into an honest review of any stretch of time: what shipped, what stalled, and why.
 
-## Backend
+Built for **Netlify Unwrapped 2026** (track 2, year in review).
 
-The backend is two Netlify Functions, a Netlify Database (Postgres) schema, AI Gateway calls, and an MCP server.
+## Links
+
+| What | Link |
+| --- | --- |
+| Live website | https://afterbuildwrap.netlify.app |
+| Build your review (the app) | https://afterbuildwrap.netlify.app/build |
+| Sample review | https://afterbuildwrap.netlify.app/review?sample |
+| Dashboard | https://afterbuildwrap.netlify.app/dashboard (opens once you have a review or the sample) |
+| MCP endpoint for agents | https://afterbuildwrap.netlify.app/mcp |
+| Pitch deck (in this repo) | [docs/pitch-deck.html](docs/pitch-deck.html), with its source in [docs/pitch-deck/](docs/pitch-deck/) |
+| Pitch deck (claude.ai) | https://claude.ai/artifact/16gRXCDrGYPMpKsYnTkZ7K |
+| App design (claude.ai) | https://claude.ai/artifact/GXXWVAZQ2bkMkwSVHmooAM |
+
+The two claude.ai links only open for people the owner has shared them with. The copy of the deck in this repo opens for anyone.
+
+## The problem
+
+Founders now build with AI every day. Plans are worked out in ChatGPT and Claude, code lands in GitHub, and agents run tasks in the background. A year of that leaves hundreds of chats and dozens of repos, but no honest record of what actually happened.
+
+Year-in-review products count things: messages sent, hours spent, streaks kept. They can't tell a shipped project from a dropped one, and they can't say where a founder keeps getting stuck. So the same mistakes repeat the next year.
+
+## The product
+
+Afterbuild is a look-back for people who build with AI. You bring your chat exports and your GitHub name, pick any period from 7 days to 2 years, and Afterbuild gives you a review in four chapters:
+
+1. **What you built:** every project with a status (shipped, active, stalled or dropped) and the stage it reached.
+2. **What you didn't see:** where your projects stall, the blockers that repeat, your pace, and how much of your work went to your stated goal.
+3. **What your AI really did:** tasks your agents logged and failed, tools you paid for twice, ideas you never built, and AI advice you actually used.
+4. **What's next:** recommendations for the next period, based on the patterns above.
+
+You can keep the review private or share one link. A dashboard lets you rename or merge projects, and agents can keep logging work so the next review builds itself.
+
+## How it solves the problem
+
+### The story
+
+Our sample founder spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos and 18 projects. In December they wanted to know what the year had added up to, and they couldn't say. They remembered being busy. They didn't remember which projects they finished or why the rest stopped.
+
+They dropped their exports into Afterbuild. A minute later the review told them plainly: 5 of the 18 projects shipped. 7 of the 13 unfinished ones stopped at the same stage, deploying. Login and sign-up problems blocked 4 projects. Their time to ship fell from 60 days in the first quarter to 35 in the last, and about 44% of their work went to the goal they had set. Each card linked to the chats and commits behind it, so they could check every claim.
+
+For the first time they could see the pattern, and the last chapter turned it into recommendations for the next year.
+
+(The sample founder is generated data that ships with the app, so anyone can try it at the sample review link above.)
+
+### The core problem, and how Afterbuild answers it
+
+| The core problem | What Afterbuild does |
+| --- | --- |
+| The work is scattered across chat apps, GitHub and agent logs | Imports ChatGPT and Claude exports, GitHub activity and agent tasks into one timeline of events |
+| Counting activity isn't the same as judging outcomes | Sorts every chat and commit into projects and gives each one a status with clear rules |
+| Patterns are invisible from inside the work | Finds where projects stall, which blockers repeat and how your pace changed |
+| AI summaries can make things up | Code computes every number. AI only writes the words, and any source it cites that wasn't in its input is dropped |
+| A yearly review comes too late | Works on any period, from the last 7 days to the last 2 years |
+
+## Unique features
+
+- **Any period, not just a year:** this year, last quarter, the last 30 days or your own dates. The cards, comparisons and wording all follow the period.
+- **Honest numbers:** every number on every card is computed in code from the database. The AI never invents a figure.
+- **Every card shows its sources:** a "Show me" drawer opens the chats, commits and agent tasks behind any card.
+- **Your agents keep their own record:** Claude Code, Cursor and other MCP clients connect with one key, log the tasks they finish, read your stats and can ask for a fresh review.
+- **Nothing fails silently:** if an AI step fails, the review says so, and every number card still appears.
+- **Private by default:** full chat transcripts are never stored, large exports are read in your browser, and you can delete everything in one call.
+- **Share one link:** a public page shows chapter 1 and the cards you choose. Private cards stay hidden.
+- **Try it instantly:** a sample founder lets anyone open a finished review with no upload.
+
+## Technical parts
+
+Afterbuild is a static front end plus two Netlify Functions, a Netlify Database schema, AI Gateway calls and an MCP server.
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| API | `netlify/functions/api.mts` at `/api/*` | Sessions, imports, the step-by-step yearbook build, dashboard, evidence, sharing, API keys |
+| Front end | `public/` | Landing page, build page, review and dashboard: static HTML, CSS and ES modules. Exports are parsed in the browser (`public/assets/parse.js`) and sent in batches of 300 |
+| API | `netlify/functions/api.mts` at `/api/*` | Sessions, imports, the step-by-step review build, dashboard, evidence, sharing, API keys |
 | MCP server | `netlify/functions/mcp.mts` at `/mcp` | Six tools agents call to log their work and read it back |
 | Database | `netlify/database/migrations/` | Schema (`0001`) and the seeded sample founder (`0002`), applied by Netlify on every deploy |
 | AI | `src/server/ai/gateway.ts` | Every model call goes through Netlify AI Gateway with the stock Anthropic SDK |
 
-### How the Netlify primitives power it
+### How the Netlify pieces power it
 
+- **Netlify Functions** run the API and the MCP server. A review builds in 14 short steps, one per call, so each step fits inside the function time limit.
 - **Netlify Database** stores every founder's events, projects, cards, recommendations, keys and share settings. Each deploy preview gets its own database branch, so previews never touch production data.
-- **AI Gateway** reads the chats (classifying each one by project, stage, blocker, decision, idea and advice), tags projects against the founder's goal, picks buried ideas, checks which AI advice was used, writes each card's text, the year's theme and next year's recommendations. The gateway injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` inside functions, so there are no keys in the code. Models: `claude-haiku-4-5` for reading, `claude-sonnet-5-5` for writing (override with `AFTERBUILD_MODEL_FAST` and `AFTERBUILD_MODEL_WRITER`).
-- **The AI only writes words.** Every number on every card is computed in code (`src/server/pipeline/metrics.ts`). The AI can't invent evidence either: any event id it returns that wasn't in its input is dropped.
+- **AI Gateway** reads the chats (classifying each one by project, stage, blocker, decision, idea and advice), tags projects against the founder's goal, picks buried ideas, checks which AI advice was used, and writes each card's text, the period's theme and the recommendations. The gateway injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` inside functions, so there are no keys in the code. Models: `claude-haiku-4-5` for reading and `claude-sonnet-5-5` for writing (override with `AFTERBUILD_MODEL_FAST` and `AFTERBUILD_MODEL_WRITER`).
+- **The MCP server** is stateless Streamable HTTP. Agents authenticate with an `ab_live_` key and call six tools.
+
+### How numbers and words are made
+
+- **Numbers come from code.** Every count, percentage and duration is computed from the database in `src/server/pipeline/metrics.ts`.
+- **Words come from AI.** The model receives those numbers plus short chat summaries and writes the text around them.
+- **Sources are checked.** Any event id the model returns that wasn't in its input is dropped, so it can't cite evidence that doesn't exist.
 
 ### The review period
 
@@ -52,7 +126,7 @@ Project status follows the spec: **shipped** has a release, deploy, launch-stage
 
 The first visitor's copy builds the yearbook with AI. When it finishes with no AI failures it's handed back to the template, so every later visitor gets a finished yearbook instantly without spending AI credits. Visitors can create an API key on their copy and log agent tasks live during a demo; the dashboard and the live cards (timeline, shipped/stalled/dropped, agent record, AI workforce) update straight away.
 
-## API
+### API
 
 All routes are under `/api` and return JSON. Send `Authorization: Bearer <session_token>` except where marked public. Errors look like `{ "error": { "code", "message", "details" } }`.
 
@@ -80,9 +154,9 @@ All routes are under `/api` and return JSON. Send `Authorization: Bearer <sessio
 
 Card keys: `timeline`, `shipped_stalled_dropped`, `decision_log` (chapter 1); `biggest_discovery`, `stall_pattern`, `goal_vs_reality`, `repeated_blockers`, `your_pace` (chapter 2); `ai_workforce`, `agent_record`, `overlap`, `buried_ideas`, `ai_followthrough`, `skills` (chapter 3); `next_year` (chapter 4).
 
-## MCP server
+### MCP server
 
-Endpoint: `https://<your-site>/mcp` (Streamable HTTP, stateless, JSON responses). Authenticate with `Authorization: Bearer ab_live_…` from `POST /api/keys`.
+Endpoint: `https://afterbuildwrap.netlify.app/mcp` (Streamable HTTP, stateless, JSON responses). Authenticate with `Authorization: Bearer ab_live_…` from `POST /api/keys`.
 
 | Tool | What it does |
 | --- | --- |
@@ -93,31 +167,25 @@ Endpoint: `https://<your-site>/mcp` (Streamable HTTP, stateless, JSON responses)
 | `get_productivity_stats` | Totals by agent, project, month and type; optional `start` and `end` (defaults to the review period) |
 | `generate_review` | Builds or refreshes the review and returns its links; optional `preset` or `start` and `end` to change the period first; call again while `done` is false |
 
-Connect a client (replace the URL and key):
+Connect a client (replace the key):
 
 ```bash
 # Claude Code
-claude mcp add --transport http afterbuild https://<your-site>/mcp --header "Authorization: Bearer ab_live_..."
+claude mcp add --transport http afterbuild https://afterbuildwrap.netlify.app/mcp --header "Authorization: Bearer ab_live_..."
 ```
 
 ```json
 // Cursor (.cursor/mcp.json)
-{ "mcpServers": { "afterbuild": { "url": "https://<your-site>/mcp", "headers": { "Authorization": "Bearer ab_live_..." } } } }
+{ "mcpServers": { "afterbuild": { "url": "https://afterbuildwrap.netlify.app/mcp", "headers": { "Authorization": "Bearer ab_live_..." } } } }
 ```
 
 ```json
 // Claude Desktop (claude_desktop_config.json), through mcp-remote
-{ "mcpServers": { "afterbuild": { "command": "npx", "args": ["-y", "mcp-remote", "https://<your-site>/mcp", "--header", "Authorization:${AFTERBUILD_AUTH}"],
+{ "mcpServers": { "afterbuild": { "command": "npx", "args": ["-y", "mcp-remote", "https://afterbuildwrap.netlify.app/mcp", "--header", "Authorization:${AFTERBUILD_AUTH}"],
   "env": { "AFTERBUILD_AUTH": "Bearer ab_live_..." } } } }
 ```
 
-## Plug-ins and roadmap
-
-**Available now:** the MCP server above is the plug-in point. Any AI app or agent that speaks MCP (Claude Code, Claude Desktop, Cursor, and others) can connect with an API key, log the work it does, and read the founder's stats and review back.
-
-**On the roadmap (not built yet):** pulling more of a founder's work in from the other apps they use, through those apps' own MCP servers, starting with Notion (docs and plans), Linear (issues opened and closed) and Slack (decisions made in threads). Each would become a new source next to the chat exports and GitHub, feeding the same events table, so every card picks it up without changes.
-
-## Running it locally
+### Running it locally
 
 Needs Node 20+ and a local Postgres for tests.
 
@@ -131,7 +199,7 @@ netlify dev                                                               # full
 
 Tests (vitest) run against real Postgres with a stand-in model, and cover the parsers, the sample founder's numbers, the full build, AI failures, sharing, project edits, deletion, the GitHub importer and the MCP server over HTTP.
 
-## Settings
+### Settings
 
 | Variable | Default | Notes |
 | --- | --- | --- |
@@ -142,3 +210,13 @@ Tests (vitest) run against real Postgres with a stand-in model, and cover the pa
 | `AFTERBUILD_CLASSIFY_BATCH` | `10` | Chats classified per model call |
 
 Netlify sets `NETLIFY_DB_URL`, `URL` and the AI Gateway variables itself.
+
+## What's coming next
+
+**Available now:** the MCP server is the plug-in point. Any AI app or agent that speaks MCP (Claude Code, Claude Desktop, Cursor and others) can connect with an API key, log the work it does, and read the founder's stats and review back.
+
+**On the roadmap (not built yet):**
+
+- **More sources through MCP:** pull work in from the other apps founders use, through those apps' own MCP servers, starting with Notion (docs and plans), Linear (issues opened and closed) and Slack (decisions made in threads). Each becomes a new source next to the chat exports and GitHub, feeding the same events table, so every card picks it up without changes.
+
+**Honest limits today:** Afterbuild reads ChatGPT and Claude exports, GitHub and MCP-logged agent tasks only. The sample founder's data is generated.

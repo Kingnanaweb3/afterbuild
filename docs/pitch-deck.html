@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterbuild pitch deck</title>
+<!-- Built from docs/pitch-deck/ (deck.json, deck.css, slides/*.html). Slides are 1920x1080 and scaled to fit. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#FBFAF8;--ink:#17171A;--mute:#66656B;--faint:#8B8A90;--accent:#E07B24;--accent-l:#F6C89C;--peach:#FEF4EC;--blue:#F1F4FA;--mint:#EEF4F1;--lav:#F4F2FB;--well:#F6F5F3;--sage:#C9DB95;--sage-ink:#26300F;
+--edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1.5px rgba(23,23,26,.05),0 30px 60px -36px rgba(23,23,26,.28);
+--display:'DM Serif Display',Georgia,serif;--sans:'Urbanist',Arial,sans-serif;--mono:'Geist Mono','Courier New',monospace;--script:'Caveat',cursive}
+section{padding:112px 128px 160px;font-family:var(--sans);font-size:26px;line-height:1.45;box-sizing:border-box;display:flex;flex-direction:column;gap:0;font-weight:500}
+section.paper{background:radial-gradient(1100px 620px at 4% -12%,#FEF4EC,transparent 65%),radial-gradient(1000px 620px at 100% -8%,#F1F4FA,transparent 62%),#FBFAF8;color:var(--ink)}
+section.ink{background:radial-gradient(1100px 700px at 90% -12%,rgba(224,123,36,.22),transparent 60%),linear-gradient(160deg,#2C2C31 0%,#17171A 60%,#111113 100%);color:#FFFFFF}
+section.orange{background:radial-gradient(900px 600px at 12% 0%,rgba(255,255,255,.35),transparent 60%),linear-gradient(160deg,#FFB46B 0%,#E07B24 70%,#C96A18 100%);color:var(--ink)}
+.mono{font-family:var(--mono)}
+.script{font-family:var(--script);font-weight:600}
+.tag{align-self:flex-start;display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:24px;line-height:1;padding:12px 22px;border-radius:999px;background:#FFFFFF;color:var(--ink);box-shadow:var(--edge);letter-spacing:.02em}
+.tag::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.ink .tag{background:rgba(255,255,255,.08);color:#FFFFFF;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+.orange .tag{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.orange .tag::before{background:var(--ink)}
+h1{margin:0;font-family:var(--display);font-size:136px;line-height:.98;letter-spacing:-.025em;font-weight:400}
+h2{margin:28px 0 0;font-family:var(--display);font-size:70px;line-height:1.05;letter-spacing:-.02em;font-weight:400;max-width:1500px}
+h3{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.01em;font-weight:700}
+p{margin:0}
+em.ac,.lime{color:var(--accent);font-style:italic}
+.lead{font-size:30px;line-height:1.45;color:var(--mute);max-width:1180px}
+.ink .lead{color:#C9C8CD}
+.orange .lead{color:#3A2410}
+.mut{color:var(--mute)}
+.ink .mut,.card.g .mut{color:#B4B3B8}
+.foot{position:absolute;left:128px;right:128px;bottom:56px;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:24px;color:var(--faint)}
+.ink .foot{color:#9D9CA2}
+.orange .foot{color:#3A2410}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .script{font-size:40px;line-height:1;color:var(--ink)}
+.ink .brand .script{color:#FFFFFF}
+.logo{display:grid;place-items:center;border-radius:28%;background:linear-gradient(160deg,#FFB46B 0%,#E07B24 55%,#B85A12 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px rgba(184,90,18,.7);flex:none}
+.orange .logo{background:linear-gradient(180deg,#2C2C31,#17171A);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.card{border-radius:28px;padding:34px 34px 36px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.card.d{background:#FFFFFF;box-shadow:var(--edge);color:var(--ink)}
+.card.l{background:linear-gradient(180deg,#FEF6EF,#FDEEDF);box-shadow:var(--edge);color:var(--ink)}
+.card.s{background:linear-gradient(180deg,#F4F6FB,#EAEFF8);box-shadow:var(--edge);color:var(--ink)}
+.card.m{background:linear-gradient(180deg,#F1F6F3,#E7F0EB);box-shadow:var(--edge);color:var(--ink)}
+.card.g{background:linear-gradient(165deg,#2C2C31 0%,#17171A 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 34px 60px -32px rgba(23,23,26,.6);color:#FFFFFF}
+.ink .card.d{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.1);color:#FFFFFF}
+.ink .card.s{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14);color:#FFFFFF}
+.ink .card.o,.card.o{background:linear-gradient(165deg,#FFB46B 0%,#E07B24 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 30px 60px -30px rgba(224,123,36,.6);color:var(--ink)}
+.orange .card.d{background:linear-gradient(165deg,#2C2C31 0%,#17171A 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 60px -30px rgba(23,23,26,.55);color:#FFFFFF}
+.card p{font-size:24px;line-height:1.45;color:#55545A}
+.card.g p,.ink .card.d p,.ink .card.s p,.orange .card.d p{color:#C9C8CD}
+.card.o p{color:#3A2410}
+.ctag{align-self:flex-start;font-family:var(--mono);font-size:24px;line-height:1;padding:9px 16px;border-radius:999px;background:rgba(23,23,26,.05);color:#4A494F}
+.card.g .ctag,.ink .card.d .ctag,.ink .card.s .ctag,.orange .card.d .ctag{background:rgba(255,255,255,.1);color:#E4E3E8}
+.card.o .ctag{background:rgba(255,255,255,.5);color:var(--ink)}
+.num{font-family:var(--mono);font-size:28px;color:var(--accent);font-weight:500}
+.card.g .num,.ink .num,.orange .card.d .num{color:#FFB46B}
+.row{display:flex;gap:28px}
+.row>*{flex:1;min-width:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.stat{font-family:var(--display);font-size:132px;line-height:.95;letter-spacing:-.02em;font-weight:400;color:var(--accent)}
+.card.g .stat{color:#FFB46B}
+.claim{display:flex;gap:28px;align-items:stretch}
+.claim .bar{width:8px;border-radius:8px;background:linear-gradient(180deg,#FFB46B,#E07B24);flex:none}
+.big{font-family:var(--display);font-size:84px;line-height:1;letter-spacing:-.02em;font-weight:400}
+.note{font-family:var(--script);font-weight:600;font-size:40px;line-height:1.1;color:var(--accent)}
+.fade-up{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}.d6{animation-delay:.48s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+html,body{margin:0;background:#E9E7E3}
+body{font-family:'Urbanist',Arial,sans-serif;padding:32px 16px 64px}
+main{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.frame{margin:0;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;box-shadow:0 20px 50px -30px rgba(23,23,26,.45)}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.stage>section{position:relative;width:1920px;height:1080px}
+.notes{margin:0 0 28px;color:#55545A;font-size:15px;line-height:1.5}
+@media print{body{padding:0;background:#fff}.notes{display:none}.frame{break-after:page;border-radius:0;box-shadow:none}}
+</style></head><body><main>
+<figure class="frame" id="slide-1"><div class="stage"><section id="cover" class="paper" style="padding:104px 128px 112px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="brand"><span class="logo" style="width:54px;height:54px" aria-label="Afterbuild logo"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script" style="font-size:52px">Afterbuild</span></div>
+<p class="tag">Netlify Unwrapped 2026 · Track 2</p>
+</div>
+<h1 class="fade-up" style="margin-top:48px;font-size:124px">See what you<br><em class="ac">actually</em> built.</h1>
+<p class="lead fade-up d1" style="margin-top:24px">Afterbuild turns your AI chats, your GitHub and your agents’ logs into an honest review of any stretch of time: what shipped, what stalled, and why.</p>
+<div class="grid3" style="margin-top:44px">
+<div class="card d fade-up d2"><div style="display:flex;justify-content:space-between"><span class="ctag">Shipped</span><span class="num">01</span></div><p class="big" style="font-size:72px">5 of 18</p><p>projects shipped this year. 9 stalled and 4 were dropped.</p></div>
+<div class="card s fade-up d3"><div style="display:flex;justify-content:space-between"><span class="ctag">Where it stops</span><span class="num">02</span></div><p class="big" style="font-size:72px">Deploying</p><p>7 of the 13 unfinished projects stopped at the same stage.</p></div>
+<div class="card g fade-up d4"><div style="display:flex;justify-content:space-between"><span class="ctag">Your pace</span><span class="num">03</span></div><p class="big" style="font-size:72px">60 to 35</p><p>days to ship a project, first quarter against the last.</p></div>
+</div>
+<p class="note" style="margin-top:12px">Real cards from the sample founder’s 2026 review</p>
+</section></div></figure>
+<p class="notes"><b>Slide 1 notes.</b> Open on the promise: Afterbuild shows a founder what they really built. The three cards are real cards from the sample founder’s review that the live site serves.</p>
+<figure class="frame" id="slide-2"><div class="stage"><section id="problem" class="paper">
+<p class="tag">The problem</p>
+<div style="display:flex;gap:56px;margin-top:28px;align-items:flex-start">
+<div style="flex:1;min-width:0">
+<h2 style="margin-top:0">A year of building with AI leaves no honest record.</h2>
+<p class="lead" style="margin-top:28px">Our sample founder spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos, 18 projects. In December they still couldn’t say which ones they finished, or why the rest stopped.</p>
+</div>
+<div class="card g" style="flex:0 0 470px;padding:40px"><p class="stat">13 of 18</p><p style="font-size:26px">projects never shipped, and no tool told them where they stopped.</p></div>
+</div>
+<div class="grid3" style="margin-top:56px">
+<div class="card d fade-up"><span class="num">01</span><h3>The work is scattered</h3><p>Plans live in two chat apps, code in GitHub, agent tasks in logs nobody reads.</p></div>
+<div class="card d fade-up d1"><span class="num">02</span><h3>Counting is not judging</h3><p>A usual year wrap counts messages. It can’t tell a shipped project from a dropped one.</p></div>
+<div class="card d fade-up d2"><span class="num">03</span><h3>The same wall, again</h3><p>Login and sign up problems blocked 4 projects. Nobody spotted the pattern in time.</p></div>
+</div>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 2 notes.</b> Tell the founder’s story first. Every number here is from Afterbuild’s sample founder, the same data the live site serves.</p>
+<figure class="frame" id="slide-3"><div class="stage"><section id="answer" class="paper">
+<p class="tag">Our answer</p>
+<h2>One honest review of any period, built from what you actually did.</h2>
+<p class="lead" style="margin-top:22px">A year wrap is for showing off. Afterbuild is for deciding what to build next.</p>
+<div class="row" style="margin-top:56px;gap:24px">
+<div class="card d fade-up"><span class="ctag">Chapter 1</span><h3>Every project gets a status</h3><p>Shipped, stalled or dropped, with the stage it reached. You can rename, merge or fix any of them.</p></div>
+<div class="card l fade-up d1"><span class="ctag">Chapter 2</span><h3>Patterns you didn’t see</h3><p>Where projects stall, blockers that repeat, and how much of your work went to your stated goal.</p></div>
+<div class="card m fade-up d2"><span class="ctag">Chapter 3</span><h3>What your AI really did</h3><p>Agent tasks logged and failed, tools you paid for twice, and AI advice you actually used.</p></div>
+<div class="card g fade-up d3"><span class="ctag">The rule</span><h3>Numbers from code, words from AI</h3><p>Code counts every number. AI only writes the words, and every card links to the chats and commits behind it.</p></div>
+</div>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 3 notes.</b> Chapter 4 is next period’s recommendations. The dark card is the point that matters most: the AI never invents a number.</p>
+<figure class="frame" id="slide-4"><div class="stage"><section id="how" class="paper">
+<p class="tag">How it works</p>
+<h2>From your exports to a review in six steps.</h2>
+<div class="grid3" style="margin-top:36px">
+<div class="card l fade-up"><span class="num">01</span><h3>Bring your exports</h3><p>A ChatGPT or Claude export and a GitHub name. Big exports are read in your browser.</p></div>
+<div class="card l fade-up d1"><span class="num">02</span><h3>Pick any period</h3><p>From 7 days to 2 years: this year, last quarter, the last 30 days or your own dates.</p></div>
+<div class="card l fade-up d2"><span class="num">03</span><h3>AI sorts every chat</h3><p>Each chat is tagged by project, stage, blocker and decision. Then the chat text is deleted.</p></div>
+<div class="card l fade-up d3"><span class="num">04</span><h3>Each project gets a status</h3><p>Shipped has a release or launch. Stalled is 30 days quiet. Dropped is 90 days or a choice to stop.</p></div>
+<div class="card l fade-up d4"><span class="num">05</span><h3>The review is written</h3><p>14 short steps write four chapters. Keep it private or share one link.</p></div>
+<div class="card d fade-up d5"><span class="num">06</span><h3>If AI fails, you see it</h3><p>A failed AI step is recorded and shown on the review. Every number card still appears.</p></div>
+</div>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 4 notes.</b> Step 6 is the safety net: nothing fails silently. Only short summaries of chats are kept.</p>
+<figure class="frame" id="slide-5"><div class="stage"><section id="netlify" class="ink">
+<p class="tag">Built on Netlify</p>
+<h2>Four Netlify pieces carry the whole product.</h2>
+<div class="row" style="margin-top:56px;gap:24px">
+<div class="card d fade-up"><span class="ctag">Netlify Database</span><h3>Holds every review</h3><p>Events, projects, cards, keys and share settings. Each deploy preview gets its own database branch.</p></div>
+<div class="card s fade-up d1"><span class="ctag">AI Gateway</span><h3>Reads and writes</h3><p>Claude sorts the chats and writes each card through the gateway. No AI keys live in the code.</p></div>
+<div class="card d fade-up d2"><span class="ctag">Netlify Functions</span><h3>Runs the build</h3><p>One API and one MCP function. A review builds in 14 steps, so each one fits the time limit.</p></div>
+<div class="card o fade-up d3"><span class="ctag">MCP server</span><h3>Lets agents in</h3><p>6 tools. An agent logs what it did, then reads your stats or asks for a fresh review.</p></div>
+</div>
+<p class="lead" style="margin-top:44px">Every number on a card is computed in code from the database. The model only gets to choose the words.</p>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 5 notes.</b> Judges score use of the Netlify primitive. Afterbuild uses both Netlify Database and AI Gateway as core features.</p>
+<figure class="frame" id="slide-6"><div class="stage"><section id="proof" class="paper">
+<p class="tag">Proof it works</p>
+<div style="display:flex;gap:56px;margin-top:28px;align-items:stretch">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:40px">
+<h2 style="margin-top:0">Live on Netlify today, tested end to end.</h2>
+<div class="claim fade-up"><span class="bar"></span><div><h3>It runs in production</h3><p class="mut" style="margin-top:8px">Backend, database and AI passed all 13 live checks on the production site on 12 December.</p></div></div>
+<div class="claim fade-up d1"><span class="bar"></span><div><h3>The AI can’t make up evidence</h3><p class="mut" style="margin-top:8px">A source the AI cites that wasn’t in its input is dropped. Numbers come from code.</p></div></div>
+<div class="claim fade-up d2"><span class="bar"></span><div><h3>Agents plug in now</h3><p class="mut" style="margin-top:8px">Claude Code or Cursor connect with one key and log tasks while you watch.</p></div></div>
+</div>
+<div class="card g" style="flex:0 0 560px;padding:44px;gap:0;justify-content:space-between">
+<div><p class="stat" style="font-size:112px">13 / 13</p><p class="mut" style="margin-top:10px">live checks passed</p></div>
+<div style="height:1px;background:rgba(255,255,255,.08);margin:26px 0"></div>
+<div class="row" style="gap:20px"><div><p class="big">28</p><p class="mut" style="margin-top:8px">automated tests</p></div><div><p class="big">14</p><p class="mut" style="margin-top:8px">AI calls per build</p></div></div>
+<div style="height:1px;background:rgba(255,255,255,.08);margin:26px 0"></div>
+<div><p class="big">5.7 s</p><p class="mut" style="margin-top:8px">slowest build step, under the 10 second limit</p></div>
+</div>
+</div>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 6 notes.</b> Numbers from the production self-test run on 12 December 2026 and the repo’s test suite.</p>
+<figure class="frame" id="slide-7"><div class="stage"><section id="next" class="orange">
+<p class="tag">What’s next</p>
+<h2>Try it today. Here is what comes next, and what it can’t do yet.</h2>
+<div class="grid3" style="margin-top:52px">
+<div class="card d fade-up"><span class="ctag">Try it</span><h3>Open the live site</h3><p>afterbuildwrap.netlify.app<br>github.com/Kingnanaweb3/afterbuild<br>Agents connect at /mcp with a key.</p></div>
+<div class="card d fade-up d1"><span class="ctag">Next</span><h3>More sources</h3><p>Notion, Linear and Slack as new sources, through their own MCP servers. Planned, not built yet.</p></div>
+<div class="card d fade-up d2"><span class="ctag">Honest today</span><h3>What it can’t do yet</h3><p>It reads ChatGPT and Claude exports and GitHub only. The sample founder’s data is generated.</p></div>
+</div>
+<p style="margin-top:56px;font-family:var(--display);font-size:72px;line-height:1.05;letter-spacing:-.02em">See what you <em>actually</em> built.</p>
+<div class="foot"><div class="brand"><span class="logo" style="width:44px;height:44px" aria-label="Afterbuild logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19 12 4l8 15"/><path d="M8 13h8"/></svg></span><span class="script">Afterbuild</span></div><span>Netlify Unwrapped · 2026</span></div>
+</section></div></figure>
+<p class="notes"><b>Slide 7 notes.</b> Say the limits out loud. The AI reads chat excerpts of at most 1,200 characters, and those are deleted once sorted.</p>
+</main>
+<script>
+function fit(){document.querySelectorAll('.frame').forEach(f=>{f.firstElementChild.style.transform='scale('+(f.clientWidth/1920)+')'})}
+addEventListener('resize',fit);fit();
+</script>
+</body></html>
