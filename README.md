@@ -1,6 +1,6 @@
 # Afterbuild
 
-**See what you actually built.** Afterbuild turns your AI chats, your GitHub and your AI agents' logs into an honest review of any stretch of time: what shipped, what stalled, and why.
+**Is your work moving you toward your goal?** Afterbuild reads your AI chats, your GitHub and your AI agents' logs, shows your real progress and where you keep stalling, and tells you what to work on next.
 
 Built for **Netlify Unwrapped 2026** (track 2, year in review).
 
@@ -18,13 +18,13 @@ Built for **Netlify Unwrapped 2026** (track 2, year in review).
 
 ## The problem
 
-Founders now build with AI every single day. Ideas are explored in ChatGPT and Claude, strategies are debated, products are prototyped, code is shipped to GitHub, and AI agents quietly take on tasks in the background. Every decision, experiment, breakthrough, and setback leaves a digital trail.
+Indie hackers and founders now build with AI every single day. Ideas are explored in ChatGPT and Claude, strategies are debated, products are prototyped, code is shipped to GitHub, and AI agents quietly take on tasks in the background. Every decision, experiment, breakthrough, and setback leaves a digital trail.
 
-But after a year, that trail is scattered across hundreds of conversations, dozens of repositories, countless prompts, and unfinished experiments. There's no single place that tells the full story of what a founder actually built, what made it to production, what was abandoned, what worked, or what kept getting in the way.
+But after a year, that trail is scattered across hundreds of conversations, dozens of repositories, countless prompts, and unfinished experiments. There's no single place that tells the full story of what an indie hacker or founder actually built, what made it to production, what was abandoned, what worked, or what kept getting in the way.
 
 Today's year-in-review products measure activity: messages sent, hours spent, projects started, and streaks maintained. But activity isn't progress. They can't distinguish a weekend experiment from a product that found traction, an ambitious idea from a shipped feature, or a recurring bottleneck from a one-off setback.
 
-Founders don't just need another activity report. They need an honest account of their year: what they accomplished, how they worked, where they lost momentum, which patterns kept holding them back, and what they should do differently next. Without that understanding, founders risk spending another year repeating the same mistakes, chasing the same distractions, and solving the same problems.
+Indie hackers and founders don't just need another activity report. They need an honest account of their year: what they accomplished, how they worked, where they lost momentum, which patterns kept holding them back, and what they should do differently next. Without that understanding, they risk spending another year repeating the same mistakes, chasing the same distractions, and solving the same problems.
 
 ## The product
 
@@ -49,11 +49,13 @@ Your review is yours to control. Keep it completely private or share it through 
 
 ### The story
 
-A indie. hacker spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos and 18 projects. In December they wanted to know what the year had added up to, and they couldn't say. They remembered being busy. They didn't remember which projects they finished or why the rest stopped.
+An indie hacker spent 2026 building with ChatGPT and Claude: 185 chats, 7 repos and 18 projects. In December they wanted to know what the year had added up to, and they couldn't say. They remembered being busy. They didn't remember which projects they finished or why the rest stopped.
 
 They dropped their exports into Afterbuild. A minute later the review told them plainly: 5 of the 18 projects shipped. 7 of the 13 unfinished ones stopped at the same stage, deploying. Login and sign-up problems blocked 4 projects. Their time to ship fell from 60 days in the first quarter to 35 in the last, and about 44% of their work went to the goal they had set. Each card linked to the chats and commits behind it, so they could check every claim.
 
 For the first time they could see the pattern, and the last chapter turned it into recommendations for the next year.
+
+This indie hacker is Afterbuild's sample. Their data is made up for the demo, and anyone can open their finished review on the live site.
 
 
 
@@ -76,7 +78,7 @@ For the first time they could see the pattern, and the last chapter turned it in
 - **Nothing fails silently:** if an AI step fails, the review says so, and every number card still appears.
 - **Private by default:** full chat transcripts are never stored, large exports are read in your browser, and you can delete everything in one call.
 - **Share one link:** a public page shows chapter 1 and the cards you choose. Private cards stay hidden.
-- **Try it instantly:** a sample founder lets anyone open a finished review with no upload.
+- **Try it instantly:** a sample indie hacker lets anyone open a finished review with no upload.
 
 ## Technical parts
 
@@ -87,14 +89,14 @@ Afterbuild is a static front end plus two Netlify Functions, a Netlify Database 
 | Front end | `public/` | Landing page, build page, review and dashboard: static HTML, CSS and ES modules. Exports are parsed in the browser (`public/assets/parse.js`) and sent in batches of 300 |
 | API | `netlify/functions/api.mts` at `/api/*` | Sessions, imports, the step-by-step review build, dashboard, evidence, sharing, API keys |
 | MCP server | `netlify/functions/mcp.mts` at `/mcp` | Six tools agents call to log their work and read it back |
-| Database | `netlify/database/migrations/` | Schema (`0001`) and the seeded sample founder (`0002`), applied by Netlify on every deploy |
+| Database | `netlify/database/migrations/` | Schema (`0001`) and the seeded sample indie hacker (`0002`), applied by Netlify on every deploy |
 | AI | `src/server/ai/gateway.ts` | Every model call goes through Netlify AI Gateway with the stock Anthropic SDK |
 
 ### How the Netlify pieces power it
 
 - **Netlify Functions** run the API and the MCP server. A review builds in 14 short steps, one per call, so each step fits inside the function time limit.
-- **Netlify Database** stores every founder's events, projects, cards, recommendations, keys and share settings. Each deploy preview gets its own database branch, so previews never touch production data.
-- **AI Gateway** reads the chats (classifying each one by project, stage, blocker, decision, idea and advice), tags projects against the founder's goal, picks buried ideas, checks which AI advice was used, and writes each card's text, the period's theme and the recommendations. The gateway injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` inside functions, so there are no keys in the code. Models: `claude-haiku-4-5` for reading and `claude-sonnet-5-5` for writing (override with `AFTERBUILD_MODEL_FAST` and `AFTERBUILD_MODEL_WRITER`).
+- **Netlify Database** stores every user's events, projects, cards, recommendations, keys and share settings. Each deploy preview gets its own database branch, so previews never touch production data.
+- **AI Gateway** reads the chats (classifying each one by project, stage, blocker, decision, idea and advice), tags projects against the user's goal, picks buried ideas, checks which AI advice was used, and writes each card's text, the period's theme and the recommendations. The gateway injects `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` inside functions, so there are no keys in the code. Models: `claude-haiku-4-5` for reading and `claude-sonnet-5-5` for writing (override with `AFTERBUILD_MODEL_FAST` and `AFTERBUILD_MODEL_WRITER`).
 - **The MCP server** is stateless Streamable HTTP. Agents authenticate with an `ab_live_` key and call six tools.
 
 ### How numbers and words are made
@@ -105,7 +107,7 @@ Afterbuild is a static front end plus two Netlify Functions, a Netlify Database 
 
 ### The review period
 
-A review covers any period from 7 days to 2 years, not just a calendar year. Each founder has one period (`period_start`, `period_end`, both inclusive, and `period_preset`), and every number follows it: imports keep only what falls inside it, project status (shipped, stalled, dropped) looks only at activity inside it, the dashboard and the cards count only it, and the MCP stats default to it.
+A review covers any period from 7 days to 2 years, not just a calendar year. Each user has one period (`period_start`, `period_end`, both inclusive, and `period_preset`), and every number follows it: imports keep only what falls inside it, project status (shipped, stalled, dropped) looks only at activity inside it, the dashboard and the cards count only it, and the MCP stats default to it.
 
 Presets: `this_year` (the default), `last_year`, `this_quarter`, `last_quarter`, `last_30_days`, `last_90_days`, or `custom` with a start and end date. A preset is turned into fixed dates when it's chosen, so a review doesn't drift as days pass. The pace card splits the period into four equal parts (Q1 to Q4 for a calendar year). The wording follows the period too: "Your 2026 was a year of…", "Your Q3 2026 was a quarter of…", "Your last 30 days were a stretch of…".
 
@@ -126,12 +128,12 @@ Project status follows the spec: **shipped** has a release, deploy, launch-stage
 - Full chat transcripts are never stored. The importer keeps a title, dates, counts and an excerpt of at most 1,200 characters, and the excerpt is deleted as soon as the chat is classified.
 - Session tokens (`ab_sess_…`) and API keys (`ab_live_…`) are stored only as SHA-256 hashes. A key is shown once, when it's made.
 - A GitHub token sent with an import is used for that request only and never stored.
-- `DELETE /api/me` removes the founder and everything linked to them.
-- The public share page shows chapter 1 plus cards the founder picks. Private cards (decision log, goal vs reality, buried ideas) stay hidden unless the founder turns them on, and evidence ids are never public.
+- `DELETE /api/me` removes the user and everything linked to them.
+- The public share page shows chapter 1 plus cards the user picks. Private cards (decision log, goal vs reality, buried ideas) stay hidden unless the user turns them on, and evidence ids are never public.
 
-### The sample founder
+### The sample indie hacker
 
-`POST /api/sample` gives a visitor their own copy of a seeded founder (generated by `scripts/gen-sample.ts`, fixed review date 12 Dec 2026): goal "Build a profitable AI tool for small businesses", 18 projects (5 shipped, 9 stalled, 4 dropped), most unfinished projects stopping at deploying, auth blocking 4 projects, about 44% of activity on the goal, time to ship falling from 60 days in Q1 to 35 in Q4 (its period is the 2026 calendar year), three research tools (two paid), 8 unbuilt ideas, and about 300 tasks from research-agent, coding-agent and automation-agent with failures and retries.
+`POST /api/sample` gives a visitor their own copy of a seeded indie hacker (generated by `scripts/gen-sample.ts`, fixed review date 12 Dec 2026): goal "Build a profitable AI tool for small businesses", 18 projects (5 shipped, 9 stalled, 4 dropped), most unfinished projects stopping at deploying, auth blocking 4 projects, about 44% of activity on the goal, time to ship falling from 60 days in Q1 to 35 in Q4 (its period is the 2026 calendar year), three research tools (two paid), 8 unbuilt ideas, and about 300 tasks from research-agent, coding-agent and automation-agent with failures and retries.
 
 The first visitor's copy builds the yearbook with AI. When it finishes with no AI failures it's handed back to the template, so every later visitor gets a finished yearbook instantly without spending AI credits. Visitors can create an API key on their copy and log agent tasks live during a demo; the dashboard and the live cards (timeline, shipped/stalled/dropped, agent record, AI workforce) update straight away.
 
@@ -143,8 +145,8 @@ All routes are under `/api` and return JSON. Send `Authorization: Bearer <sessio
 | --- | --- |
 | `GET /health` (public) | Database time, whether the sample is seeded, whether AI Gateway is available |
 | `POST /founders` (public) | Start a session: `{ display_name?, stated_goal?, period?: { preset? } or { start, end } }` → `{ founder_id, session_token, period }` |
-| `POST /sample` (public) | Start a session on a copy of the sample founder |
-| `GET /me`, `PATCH /me`, `DELETE /me` | Read the founder and counts; change name or goal (re-tags projects); delete everything |
+| `POST /sample` (public) | Start a session on a copy of the sample indie hacker |
+| `GET /me`, `PATCH /me`, `DELETE /me` | Read the user and counts; change name or goal (re-tags projects); delete everything |
 | `GET /period` | The current period, every preset with the dates it would use today, and the limits (7 to 731 days) |
 | `PUT /period` | `{ preset }` or `{ start: "YYYY-MM-DD", end: "YYYY-MM-DD" }` → `{ period, rebuild_queued, reimport_suggested }` |
 | `POST /import/conversations` | `{ source: "chatgpt" \| "claude", conversations: [digest…] }`, up to 500 a batch. The front end parses the export in the browser with `src/server/importers/conversations.ts` (pure code, works in the browser) and sends digests, so big exports never hit the upload limit |
@@ -206,7 +208,7 @@ npm run gen:sample                                                        # rege
 netlify dev                                                               # full stack with Netlify Database and AI Gateway
 ```
 
-Tests (vitest) run against real Postgres with a stand-in model, and cover the parsers, the sample founder's numbers, the full build, AI failures, sharing, project edits, deletion, the GitHub importer and the MCP server over HTTP.
+Tests (vitest) run against real Postgres with a stand-in model, and cover the parsers, the sample indie hacker's numbers, the full build, AI failures, sharing, project edits, deletion, the GitHub importer and the MCP server over HTTP.
 
 ### Settings
 
@@ -222,10 +224,10 @@ Netlify sets `NETLIFY_DB_URL`, `URL` and the AI Gateway variables itself.
 
 ## What's coming next
 
-**Available now:** the MCP server is the plug-in point. Any AI app or agent that speaks MCP (Claude Code, Claude Desktop, Cursor and others) can connect with an API key, log the work it does, and read the founder's stats and review back.
+**Available now:** the MCP server is the plug-in point. Any AI app or agent that speaks MCP (Claude Code, Claude Desktop, Cursor and others) can connect with an API key, log the work it does, and read your stats and review back.
 
 **On the roadmap (not built yet):**
 
-- **More sources through MCP:** pull work in from the other apps founders use, through those apps' own MCP servers, starting with Notion (docs and plans), Linear (issues opened and closed) and Slack (decisions made in threads). Each becomes a new source next to the chat exports and GitHub, feeding the same events table, so every card picks it up without changes.
+- **More sources through MCP:** pull work in from the other apps indie hackers and founders use, through those apps' own MCP servers, starting with Notion (docs and plans), Linear (issues opened and closed) and Slack (decisions made in threads). Each becomes a new source next to the chat exports and GitHub, feeding the same events table, so every card picks it up without changes.
 
-**Honest limits today:** Afterbuild reads ChatGPT and Claude exports, GitHub and MCP-logged agent tasks only. The sample founder's data is generated.
+**Honest limits today:** Afterbuild reads ChatGPT and Claude exports, GitHub and MCP-logged agent tasks only. The sample indie hacker's data is made up.

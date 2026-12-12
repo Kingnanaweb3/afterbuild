@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Afterbuild · See what you actually built</title>
-<meta name="description" content="Turn your AI chats and GitHub into an honest review of any period: what shipped, what stalled, and why.">
+<title>Afterbuild · Is your work moving you toward your goal?</title>
+<meta name="description" content="Afterbuild reads your AI chats and GitHub, shows your real progress and where you keep stalling, and tells you what to work on next.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Urbanist:wght@300..700&family=Caveat:wght@500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
 .hero{position:relative;padding-top:clamp(56px,6vw,96px);text-align:center}
 .hero h1{position:relative;display:inline-block;margin:0;font-size:clamp(46px,4.6vw + 14px,86px);line-height:1;color:var(--ink)}
 .hero h1 .w{display:inline-block}
-.lede{margin:22px auto 0;max-width:520px;font-size:18px;line-height:1.55;color:var(--muted)}
+.lede{margin:22px auto 0;max-width:600px;font-size:18px;line-height:1.55;color:var(--muted)}
 .dash{position:absolute;width:30px;height:24px;left:-26px;top:-14px}
 .float{position:absolute;z-index:2;pointer-events:none}
 .float svg{overflow:visible}
@@ -120,8 +120,8 @@ html.js .r.in{opacity:1;translate:0 0;filter:none;scale:1}
 <span class="spark hide-md" data-p="0.08" style="left:clamp(80px,13vw,260px);top:clamp(420px,32vw,470px)"><svg width="12" height="12" viewBox="0 0 24 24" style="animation-delay:1.6s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#e07b24"/></svg></span>
 <span class="spark hide-md" data-p="0.12" style="right:clamp(40px,9vw,200px);top:clamp(470px,36vw,520px)"><svg width="20" height="20" viewBox="0 0 24 24" style="animation-delay:2.3s" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#f6c89c"/></svg></span>
 <div class="herocopy" data-p="0.06" data-max="700">
-<h1 id="headline"><svg class="dash" viewBox="0 0 30 24" aria-hidden="true"><path d="M6 20 2 13M13 16 11 5M21 15 25 6" stroke="#e07b24" stroke-width="2.4" stroke-linecap="round"/></svg><span class="line">See what you</span><br><span class="line">actually built.</span></h1>
-<p class="lede r" style="--d:.45s">Turn your AI chats and GitHub into an honest review of any period: what shipped, what stalled, and why.</p>
+<h1 id="headline"><svg class="dash" viewBox="0 0 30 24" aria-hidden="true"><path d="M6 20 2 13M13 16 11 5M21 15 25 6" stroke="#e07b24" stroke-width="2.4" stroke-linecap="round"/></svg><span class="line">Is your work moving you</span><br><span class="line">toward your goal?</span></h1>
+<p class="lede r" style="--d:.45s">Afterbuild reads your AI chats and GitHub, shows your real progress and where you keep stalling, and tells you what to work on next.</p>
 <div class="cta">
 <span class="main r tilt" style="--d:.6s"><svg class="ctadash" viewBox="0 0 26 30" aria-hidden="true"><path d="M20 4 15 12M23 15 14 17M19 26 13 21" stroke="#e07b24" stroke-width="2.4" stroke-linecap="round"/></svg><span class="ringx three r ring" style="--d:.95s"></span><span class="ringx two r ring" style="--d:.85s"></span><span class="ringx r ring" style="--d:.75s"></span><span class="glow"></span><a class="btn" href="/build">Build my review <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#f6c89c"/></svg></a><span class="buddy r spin" style="--d:1.05s"><svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="bt" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#ffc48a"/><stop offset=".55" stop-color="#e07b24"/><stop offset="1" stop-color="#a8500f"/></radialGradient></defs><rect x="1" y="1" width="30" height="30" rx="9" fill="url(#bt)"/><path d="M4 9c4-4 20-4 24 0" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M10 22.5 16 9.5 22 22.5M12.6 17.6h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
 <a class="btn light r" href="/review?sample" style="min-height:50px;--d:.7s">See the sample review</a>
@@ -135,7 +135,7 @@ html.js .r.in{opacity:1;translate:0 0;filter:none;scale:1}
 <p style="margin:0;display:flex;justify-content:center"><span class="note-script"><svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M20 3c-9 1-14 8-12 18M8 21l-3-5M8 21l5-3" fill="none" stroke="#e07b24" stroke-width="2" stroke-linecap="round"/></svg>Tap a card to bring it forward</span></p>
 <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px">
 <span class="chip">Every card links to its sources</span>
-<span class="chip">Sample founder, 2026</span>
+<span class="chip">Sample indie hacker, 2026</span>
 </div>
 </div>
 </section>
