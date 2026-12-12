@@ -277,15 +277,27 @@ async function stepWrite(f: Founder, period: Period, chapter: number) {
   return { written };
 }
 
+/**
+ * The theme finishes a sentence ("Your 2026 was a year of quiet, focused shipping"), so drop a repeated lead-in
+ * and lowercase a capitalised first word, unless that word is a name: all capitals, or written capitalised in the cards.
+ */
+export function cleanTheme(raw: string, context = ""): string {
+  const t = raw.trim().replace(/^(a (year|quarter|stretch|season|period) of\s+)/i, "").replace(/\.$/, "");
+  const first = t.match(/^[A-Za-z][\w'-]*/)?.[0];
+  if (!first || first === first.toUpperCase() || first[0] !== first[0].toUpperCase()) return t;
+  if (new RegExp(`\\b${first}\\b`).test(context)) return t;
+  return first[0].toLowerCase() + t.slice(1);
+}
+
 const OpeningSchema = z.object({ theme: z.string().max(60), summary: z.string().max(220) });
 
 async function stepOpening(f: Founder, period: Period) {
   const rep = await q1<{ generated: any }>(`SELECT generated FROM reports WHERE founder_id = $1`, [f.id]);
   const cards = await q<{ card_key: string; title: string }>(`SELECT card_key, title FROM insights WHERE founder_id = $1 AND enough_data ORDER BY chapter, sort`, [f.id]);
   const out = await llmJson({ tier: "writer", maxTokens: 400,
-    system: `Choose the theme of a founder's ${period.label} in two to five words, to complete the sentence "${openingLead(period)} ...". Then write a one-line summary (under 30 words) of that time from the numbers and headlines.`,
+    system: `Choose the theme of a founder's ${period.label} in two to five words, to complete the sentence "${openingLead(period)} ...". It continues the sentence, so start in lowercase unless the first word is a name. Then write a one-line summary (under 30 words) of that time from the numbers and headlines.`,
     user: JSON.stringify({ opening_numbers: rep?.generated?.opening ?? {}, headlines: cards, schema: "{ theme, summary }" }) }, OpeningSchema);
-  const theme = out.theme.replace(/^(a (year|quarter|stretch|season|period) of\s+)/i, "").replace(/\.$/, "");
+  const theme = cleanTheme(out.theme, JSON.stringify(cards));
   await q(`UPDATE reports SET theme = $2, summary = $3 WHERE founder_id = $1`, [f.id, theme, out.summary]);
   return { theme };
 }
