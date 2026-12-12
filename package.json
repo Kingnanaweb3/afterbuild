@@ -1,0 +1,36 @@
+{
+  "name": "afterbuild",
+  "version": "1.0.0",
+  "description": "Afterbuild: a founder year-in-review built on Netlify Functions, Netlify Database, AI Gateway and an MCP server.",
+  "scripts": {
+    "build": "echo \"Front end build goes here. Backend ships as Netlify Functions.\"",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "gen:sample": "tsx scripts/gen-sample.ts",
+    "db:local": "tsx scripts/migrate-local.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0",
+    "fflate": "^0.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

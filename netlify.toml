@@ -1,0 +1,15 @@
+[build]
+  command = "npm run build"
+  publish = "public"
+
+[functions]
+  node_bundler = "esbuild"
+  # The database driver and its socket libraries use dynamic require(), which an ES module bundle can't run,
+  # so they ship as plain node_modules next to the bundle. pg-native is an optional binding we never use.
+  external_node_modules = ["@netlify/database", "pg", "pg-native"]
+
+# Public share pages: the front end renders /y/<slug> from GET /api/share/<slug>.
+[[redirects]]
+  from = "/y/*"
+  to = "/index.html"
+  status = 200
