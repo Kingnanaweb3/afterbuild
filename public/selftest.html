@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).get("run") === "1") {
   let token, sampleToken, key;
   const rpc = (method, params = {}, id = 1) => call("POST", "/mcp", { mcpKey: key, body: { jsonrpc: "2.0", id, method, params } });
   await step("health", async () => { const r = await call("GET", "/api/health"); must(r.status === 200 && r.body.ok, JSON.stringify(r.body));
-    return `db ${r.body.database}, sample seeded ${r.body.sample_seeded}, AI Gateway ${r.body.ai_gateway_configured}, ${r.ms} ms`; });
+    return `db ${r.body.database}, sample seeded ${r.body.sample_seeded}, AI Gateway ${r.body.ai_gateway_configured}, AI settings seen: ${Object.entries(r.body.ai_env_present || {}).filter(([, v]) => v).map(([k]) => k).join(' ') || 'none'}, ${r.ms} ms`; });
   await step("sample copy", async () => { const r = await call("POST", "/api/sample"); must(r.status === 201, JSON.stringify(r.body));
     sampleToken = r.body.session_token; const y = await call("GET", "/api/yearbook", { token: sampleToken });
     return `yearbook ${y.body.status}, ${r.ms} ms`; });
